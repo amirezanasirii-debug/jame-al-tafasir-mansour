@@ -1,0 +1,26 @@
+✔ moving a batch keeps identifiers and undo restores each original folder (4.9364ms)
+✔ copy can be retried, restored and undone without altering unrelated marks (1.6054ms)
+✔ search treats Arabic/Persian orthography and diacritics consistently without changing source (2.9019ms)
+✔ canonical Quran identifiers and per-surah counts are complete (133.3169ms)
+✔ Noor export preserves canonical surah/verse addressing across basmala offsets (379.3379ms)
+✔ backup validation rejects malformed and out-of-range notes; merge retains unrelated notes (1.237ms)
+✔ legacy preferences, numbered pages, notes and bookmark folders survive retry without replacing newer notes (7.7151ms)
+✔ notebook backup roundtrip keeps the source identity and printed page and drops unsupported link formats (2.018ms)
+✔ every offline locale contains the same keys and format arguments (11.3454ms)
+✔ formatting preserves source strings and numeric zero (37.192ms)
+✔ all canonical verses appear exactly once on the 604 shipped pages in reading order (101.576ms)
+✔ Notebook import rejects duplicate ids, oversized text and invalid timestamps (1.779ms)
+✔ Notebook restore preserves unrelated notes and newer local edits (0.5115ms)
+✔ Notebook import keeps text literal and strips unexpected fields (0.2722ms)
+✔ a repeated excerpt retains its actual UTF-16 offset and survives notebook export/import (3.5667ms)
+✔ complete phrase translations cover every original token exactly once in all canonical verses (475.1006ms)
+✔ grammar and rhetoric address canonical verses without inserting basmalas into numbering (2120.2198ms)
+✔ QuranKalemat root occurrence links resolve to existing verses (1382.2525ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4320.3613

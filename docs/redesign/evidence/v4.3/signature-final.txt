@@ -1,0 +1,17 @@
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Signer #1 certificate DN: CN=Jame al Tafasir Mansour, O=Jame al Tafasir Mansour, C=IR
+Signer #1 certificate SHA-256 digest: ecde148bd8ad34be6148731c888228920772364ab79fa8de24046c8bab706d73
+Signer #1 certificate SHA-1 digest: 9e232eb77184bebcbf7cc0228f09903d752a43f4
+Signer #1 certificate MD5 digest: 6b8afda69042a7fc3de0af687a9f5082
+Signer #1 key algorithm: RSA
+Signer #1 key size (bits): 4096
+Signer #1 public key SHA-256 digest: 54c81ed7785fe9596d293a7e8e84ccce32798a00895f440b0a91cad5ff1d3e90
+Signer #1 public key SHA-1 digest: 8129f8163522b7487d6ccb588080abbc4554665d
+Signer #1 public key MD5 digest: 934a145050600d388c9e4c9c51284cbc

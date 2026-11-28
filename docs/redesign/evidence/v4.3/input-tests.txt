@@ -1,0 +1,22 @@
+✔ three official UI locales and correct directions (4.5574ms)
+✔ disclosure opens one and closes on repeat (0.2354ms)
+✔ unrecognized kind never disappears; it becomes other (0.295ms)
+✔ no array-index synthesized citable identifiers (0.2514ms)
+✔ verified citations need explicit provenance validation (0.2441ms)
+✔ metadata does not fabricate missing bibliographic fields (0.2313ms)
+✔ citation workflow requires real verse id, citable evidence and draft (0.2201ms)
+✔ selection never leaks to removed sources (0.1892ms)
+✔ all six documented patterns are recognized (0.4132ms)
+✔ disabled actions are not silently executable (0.3726ms)
+✔ static: accessible accordion button and explicit visibility state (1.7178ms)
+✔ static: no unsanitized injected HTML or direct persistent writes (1.2609ms)
+✔ static: canonical Quran rendering is not inserted into evidence adapter (0.562ms)
+✔ static: focus, reduced motion, and scoped styles (0.3619ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 196.1411

@@ -1,0 +1,71 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.13/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+Warning: SDK processing. This version only understands SDK XML versions up to 3 but an SDK XML file of version 4 was encountered. This can happen if you use versions of Android Studio and the command-line tools that were released at different times.
+> Task :android:verifyWebAssets
+> Task :android:preBuild
+> Task :android:preDirectReleaseBuild
+> Task :android:mergeDirectReleaseJniLibFolders UP-TO-DATE
+> Task :android:mergeDirectReleaseNativeLibs NO-SOURCE
+> Task :android:stripDirectReleaseDebugSymbols NO-SOURCE
+> Task :android:extractDirectReleaseNativeSymbolTables NO-SOURCE
+> Task :android:mergeDirectReleaseNativeDebugMetadata NO-SOURCE
+> Task :android:checkDirectReleaseDuplicateClasses UP-TO-DATE
+> Task :android:generateDirectReleaseBuildConfig UP-TO-DATE
+> Task :android:javaPreCompileDirectRelease UP-TO-DATE
+> Task :android:checkDirectReleaseAarMetadata UP-TO-DATE
+> Task :android:processDirectReleaseNavigationResources UP-TO-DATE
+> Task :android:compileDirectReleaseNavigationResources UP-TO-DATE
+> Task :android:generateDirectReleaseResValues UP-TO-DATE
+> Task :android:mapDirectReleaseSourceSetPaths UP-TO-DATE
+> Task :android:generateDirectReleaseResources UP-TO-DATE
+> Task :android:mergeDirectReleaseResources UP-TO-DATE
+> Task :android:packageDirectReleaseResources UP-TO-DATE
+> Task :android:parseDirectReleaseLocalResources UP-TO-DATE
+> Task :android:createDirectReleaseCompatibleScreenManifests UP-TO-DATE
+> Task :android:extractDeepLinksDirectRelease UP-TO-DATE
+> Task :android:processDirectReleaseMainManifest UP-TO-DATE
+> Task :android:processDirectReleaseManifest UP-TO-DATE
+> Task :android:processDirectReleaseManifestForPackage UP-TO-DATE
+> Task :android:processDirectReleaseResources UP-TO-DATE
+> Task :android:compileDirectReleaseJavaWithJavac UP-TO-DATE
+> Task :android:mergeDirectReleaseArtProfile UP-TO-DATE
+> Task :android:expandDirectReleaseArtProfileWildcards UP-TO-DATE
+> Task :android:extractProguardFiles UP-TO-DATE
+> Task :android:mergeDirectReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :android:processDirectReleaseJavaRes NO-SOURCE
+> Task :android:mergeDirectReleaseJavaResource UP-TO-DATE
+> Task :android:mergeDirectReleaseStartupProfile UP-TO-DATE
+> Task :android:minifyDirectReleaseWithR8 UP-TO-DATE
+> Task :android:compileDirectReleaseArtProfile UP-TO-DATE
+> Task :android:mergeDirectReleaseShaders UP-TO-DATE
+> Task :android:compileDirectReleaseShaders NO-SOURCE
+> Task :android:generateDirectReleaseAssets UP-TO-DATE
+> Task :android:mergeDirectReleaseAssets
+> Task :android:extractDirectReleaseVersionControlInfo UP-TO-DATE
+> Task :android:generateDirectReleaseLintVitalReportModel
+> Task :android:convertShrunkResourcesToBinaryDirectRelease UP-TO-DATE
+> Task :android:optimizeDirectReleaseResources UP-TO-DATE
+> Task :android:collectDirectReleaseDependencies UP-TO-DATE
+> Task :android:sdkDirectReleaseDependencyData UP-TO-DATE
+> Task :android:validateSigningDirectRelease UP-TO-DATE
+> Task :android:writeDirectReleaseAppMetadata UP-TO-DATE
+> Task :android:writeDirectReleaseSigningConfigVersions UP-TO-DATE
+> Task :android:validateReleaseSigning
+> Task :android:generateDirectReleaseLintReportModel
+> Task :android:bundleDirectReleaseClassesToCompileJar UP-TO-DATE
+> Task :android:preDirectReleaseUnitTestBuild
+> Task :android:generateDirectReleaseUnitTestLintModel UP-TO-DATE
+> Task :android:lintAnalyzeDirectReleaseUnitTest UP-TO-DATE
+> Task :android:lintVitalAnalyzeDirectRelease
+> Task :android:lintVitalReportDirectRelease SKIPPED
+> Task :android:lintVitalDirectRelease SKIPPED
+> Task :android:lintAnalyzeDirectRelease
+> Task :android:lintReportDirectRelease UP-TO-DATE
+> Task :android:lintDirectRelease
+> Task :android:compressDirectReleaseAssets
+> Task :android:packageDirectRelease
+> Task :android:createDirectReleaseApkListingFileRedirect UP-TO-DATE
+> Task :android:assembleDirectRelease
+
+BUILD SUCCESSFUL in 1m 54s
+52 actionable tasks: 10 executed, 42 up-to-date
