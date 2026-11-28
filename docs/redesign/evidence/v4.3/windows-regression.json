@@ -1,0 +1,23 @@
+{
+  "ok": true,
+  "checks": [
+    "Native jame protocol loads new home and user artwork",
+    "Native notebook autosave survives reload",
+    "Native clipboard bridge receives exact donation card; OS clipboard stubbed",
+    "Native survey stores locally",
+    "Verse selector opens a bounded range",
+    "AMOLED theme applies",
+    "Offline RTL DOCX generated",
+    "SQLite FTS5 search opens original verse",
+    "Verse to original tafsir to persisted citation and notebook",
+    "Reopen notebook source in same reading context and export cited document",
+    "Continuous, verse/translation and single-verse formats preserve the canonical address",
+    "390px home layout fits viewport",
+    "Offline locale switching, draft selection, Quran invariant, persistence and 150 rendered screen/theme/size combinations"
+  ],
+  "metrics": {
+    "readyMs": 385,
+    "firstSearchResultMs": 782
+  },
+  "scope": "Actual Electron runtime; isolated profile; no physical Android run"
+}

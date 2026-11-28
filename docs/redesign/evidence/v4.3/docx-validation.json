@@ -1,0 +1,20 @@
+[
+  {
+    "file": "cited.docx",
+    "zipCRC": true,
+    "documentXML": true,
+    "containsPersianOrArabic": true
+  },
+  {
+    "file": "note.docx",
+    "zipCRC": true,
+    "documentXML": true,
+    "containsPersianOrArabic": true
+  },
+  {
+    "file": "rtl-table.docx",
+    "zipCRC": true,
+    "documentXML": true,
+    "containsPersianOrArabic": true
+  }
+]
