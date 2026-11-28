@@ -29,7 +29,7 @@ export function createReadingPane({content,preferences,selected,translation,load
   const entries=new Map((content.books.find(b=>b.id===choice)?.entries||[]).map(e=>[e.ayah_id,e]));
   const fragment=document.createDocumentFragment();
   for(const verse of rows){const row=document.createElement('article');row.className='verse-row';row.dataset.ayah=verse.id;
-   const button=document.createElement('button');button.className='verse-select';uiText(button, `${content.surahs.find(s=>s.id===verse.surah_id).name_ar} · ${fa(verse.number)}`);uiAttr(button, "title", msg("reading-pane.select_verse_and_show_its_commentary_and"));button.onclick=()=>select(verse.surah_id,verse.number);
+   const button=document.createElement('button');button.className='verse-select';uiText(button, joinText(content.surahs[verse.surah_id-1].name_ar," · ",localizedNumber(verse.number)));uiAttr(button, "title", msg("reading-pane.select_verse_and_show_its_commentary_and"));button.onclick=()=>select(verse.surah_id,verse.number);
    const text=document.createElement('p');text.className='stream-arabic';text.lang='ar';text.dir='rtl';uiText(text, verse.text_original);
    const numberButton=document.createElement('button');numberButton.type='button';numberButton.className='verse-number';uiText(numberButton, localizedNumber(verse.number));uiAttr(numberButton, 'aria-label', button.textContent);numberButton.onclick=button.onclick;
    row.append(button,text,numberButton);

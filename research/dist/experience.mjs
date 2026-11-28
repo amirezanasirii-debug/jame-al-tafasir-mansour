@@ -1,4 +1,5 @@
 import {authoredLabel, msg, uiAttr, uiMarkup, uiText} from './i18n.mjs';
+import {wireResearchMenu} from './research-fusion.mjs';
 export function createExperience({openView,copyText,download,toast}){
  const $=id=>document.getElementById(id),main=document.querySelector('main');
  const home=document.createElement('section');home.id='home';home.className='view mansour-home';home.hidden=true;
@@ -12,7 +13,8 @@ export function createExperience({openView,copyText,download,toast}){
  const dialog=document.createElement('dialog');dialog.id='tools-drawer';dialog.className='tools-drawer';dialog.setAttribute('aria-labelledby','tools-title');uiMarkup(dialog, '<div class="drawer-heading"><h2 id="tools-title">ابزارها و حالت‌ها</h2><button id="close-tools" aria-label="بستن منو">×</button></div><img class="drawer-logo" src="mansour-brand.png" alt="نشان منصور"><div id="drawer-items"></div><p class="footnote">جامع التفاسیر منصور<br>پدیدآورنده: امیررضا نصیری</p>');
  document.body.append(dialog);
  const entries=[['home','خانهٔ منصور'],['reader','مطالعه و تطبیق'],['library','کتابخانهٔ منصور'],['notebook','دفتر یادداشت'],['notes','یادداشت‌ها و نشان‌های آیات'],['mizan','کتاب‌خوان المیزان'],['words','واژه‌ها و ریشه‌ها'],['packs','دانلود و افزودن کتاب'],['settings','رنگ‌بندی و حالت مطالعه'],['community','پدیدآورنده، حمایت و نظرسنجی'],['sources','منابع و پوشش محتوا']];
- for(const [id,title]of entries){const b=document.createElement('button');uiText(b, authoredLabel(title));b.onclick=()=>{dialog.close();openView(id);$('page-title').focus();};$('drawer-items').append(b);}
+ for(const [id,title]of entries){const b=document.createElement('button');b.dataset.destination=id;uiText(b, authoredLabel(title));b.onclick=()=>{dialog.close();openView(id);$('page-title').focus();};$('drawer-items').append(b);}
+ wireResearchMenu(dialog,$('drawer-items'));
  trigger.onclick=e=>{dialog.dataset.keyboard=String(e.detail===0);dialog.showModal();trigger.setAttribute('aria-expanded','true');};$('close-tools').onclick=()=>dialog.close();dialog.addEventListener('close',()=>{trigger.setAttribute('aria-expanded','false');trigger.focus();});dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
  $('page-title').tabIndex=-1;home.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>openView(b.dataset.go));
  const homeButton=document.createElement('button');homeButton.className='top-brand';uiMarkup(homeButton, '<img src="mansour-brand.png" alt=""><span>منصور</span>');uiAttr(homeButton, 'aria-label', msg("experience.mansour_home"));homeButton.onclick=()=>openView('home');document.querySelector('.top-actions').prepend(homeButton);

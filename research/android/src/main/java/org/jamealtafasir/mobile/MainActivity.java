@@ -510,14 +510,20 @@ public final class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
-        if (webView != null) webView.onPause();
+        if (webView != null) {
+            webView.evaluateJavascript("window.dispatchEvent(new CustomEvent('mansour-host-visibility',{detail:false}))", null);
+            webView.onPause();
+        }
         super.onPause();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        if (webView != null) webView.onResume();
+        if (webView != null) {
+            webView.onResume();
+            webView.evaluateJavascript("window.dispatchEvent(new CustomEvent('mansour-host-visibility',{detail:true}))", null);
+        }
     }
 
     @Override

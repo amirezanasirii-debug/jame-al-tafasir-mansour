@@ -8,6 +8,14 @@ module.exports = async function localeSmoke(win, root) {
   await fs.mkdir(folder, {recursive:true});
   const switchTo = code => run(`(async()=>{const {switchLocale}=await import('./i18n.mjs');switchLocale(${JSON.stringify(code)})})()`);
   const snapshot = () => run(`JSON.stringify([document.querySelector('#surah').value,document.querySelector('#verse').value,document.querySelector('#translation').value,document.querySelector('#quran-text').textContent,document.querySelector('#nb-title').value,document.querySelector('#nb-text').value,document.querySelector('#audio').currentTime,document.querySelector('#audio').paused,document.querySelector('#tafsir-one').value,document.querySelector('#fts-panel [name=term]').value])`);
+  const concurrent = await run(`(()=>{const key='mansour-notebook-v1';const before=localStorage.getItem(key), title=document.querySelector('#nb-title').value;
+    const original=Storage.prototype.setItem;
+    try{Storage.prototype.setItem=function(k,v){if(k===key)throw new DOMException('Test quota','QuotaExceededError');return original.call(this,k,v)};
+      document.querySelector('#nb-new').click();
+      return localStorage.getItem(key)===before && document.querySelector('#nb-title').value===title;
+    }finally{Storage.prototype.setItem=original;}
+  })()`);
+  assert(concurrent,'A failed note creation must keep the open note and stored notebook');
   const baseline = await snapshot();
   const pairs = [['en','Mansour reading desk','Resume reading'],['ar','مكتب منصور للقراءة','متابعة التلاوة'],['fa-IR','میز مطالعهٔ منصور','ادامهٔ تلاوت']];
   for (const [code,heading,resume] of pairs) {

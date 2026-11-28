@@ -6,6 +6,12 @@ function citationRecord(value) {
  const out={surah:value.surah,verse:value.verse,source:value.source,title:value.title.slice(0,400)};
  for(const k of ['volume','page','edition'])if(typeof value[k]==='string'||Number.isFinite(value[k]))out[k]=String(value[k]).slice(0,160);
  if(Number.isInteger(value.position)&&value.position>=0)out.position=value.position;
+ if(typeof value.documentId==='string' && value.documentId.length<=180 && typeof value.sectionId==='string' && value.sectionId.length<=180 &&
+    value.range?.unit==='utf16' && Number.isSafeInteger(value.range.start) && Number.isSafeInteger(value.range.end) &&
+    value.range.start>=0 && value.range.end>value.range.start) {
+    out.documentId=value.documentId;out.sectionId=value.sectionId;
+    out.range={start:value.range.start,end:value.range.end,unit:'utf16'};
+ }
  return out;
 }
 export function validateNotebook(value){
@@ -29,7 +35,7 @@ export function createNotebook({host,toast,download,legacyNotes}){
  <div class="nb-paper"><div id="nb-empty"><h3>هر پژوهش، از یک یادداشت شروع می‌شود.</h3><p>یک یادداشت تازه بساز یا یادداشت‌های آیات را به دفتر بیاور.</p></div><div id="nb-editor" hidden><label for="nb-title">عنوان یادداشت</label><input id="nb-title" maxlength="200" placeholder="عنوانی برای این اندیشه…"><label for="nb-tags">برچسب‌ها</label><input id="nb-tags" maxlength="500" placeholder="تفسیر، پژوهش، مطالعه"><div class="nb-format"><button data-wrap="**">پررنگ</button><button data-wrap="*">تأکید</button><button data-prefix="## ">عنوان</button><button data-prefix="- ">فهرست</button><button id="nb-preview-toggle" aria-pressed="false">نمای مطالعه</button></div><label for="nb-text" class="visually-hidden">متن یادداشت</label><textarea id="nb-text" maxlength="100000" placeholder="از اینجا بنویس…" spellcheck="false"></textarea><div id="nb-preview" hidden></div><div class="nb-meta"><span id="nb-save" role="status"></span><span id="nb-words"></span></div><div class="nb-tools"><button id="nb-star">نشان کردن</button><button id="nb-archive">بایگانی</button><button id="nb-trash">انتقال به سطل زباله</button><button id="nb-restore" hidden>بازیابی</button><button id="nb-delete" hidden>حذف همیشگی</button></div></div></div></div>`);
  const $=id=>host.querySelector('#'+id),current=()=>model.notes.find(n=>n.id===selected);
  try{const saved=localStorage.getItem(NOTEBOOK_KEY);if(saved)model=validateNotebook(JSON.parse(saved));committed=saved;}catch{host.replaceChildren(Object.assign(document.createElement('p'),{textContent:'دفتر ذخیره‌شده خوانده نشد. برای جلوگیری از بازنویسی، ویرایش غیرفعال است؛ نسخهٔ ذخیره‌شده را پشتیبان بگیرید.'}));return;}
- function save(){clearTimeout(timer);try{if(localStorage.getItem(NOTEBOOK_KEY)!==committed){dirty=true;uiText($('nb-save'), msg("notebook.concurrent_change_back_up_the_notebook_to"));return false}const payload=JSON.stringify(model);localStorage.setItem(NOTEBOOK_KEY,payload);committed=payload;dirty=false;uiText($('nb-save'), msg("notebook.saved_on_this_device"));return true;}catch{dirty=true;uiText($('nb-save'), msg("notebook.save_failed_back_up_your_notebook"));toast(msg("notebook.storage_is_full_export_a_notebook_backup"));return false;}}
+ function save(candidate=model){clearTimeout(timer);try{if(localStorage.getItem(NOTEBOOK_KEY)!==committed){dirty=true;uiText($('nb-save'), msg("notebook.concurrent_change_back_up_the_notebook_to"));return false}const payload=JSON.stringify(candidate);localStorage.setItem(NOTEBOOK_KEY,payload);model=candidate;committed=payload;dirty=false;uiText($('nb-save'), msg("notebook.saved_on_this_device"));return true;}catch{dirty=true;uiText($('nb-save'), msg("notebook.save_failed_back_up_your_notebook"));toast(msg("notebook.storage_is_full_export_a_notebook_backup"));return false;}}
  function list(){
   const query=$('nb-search').value,rows=model.notes.filter(n=>(filter==='trash'?n.trashed:!n.trashed&&(filter==='archived'?n.archived:!n.archived&&(filter!=='starred'||n.starred)))&&matches(n.title+' '+n.text+' '+n.tags,query)).sort((a,b)=>Number(b.starred)-Number(a.starred)||Date.parse(b.updatedAt)-Date.parse(a.updatedAt));
   uiText($('nb-count'), joinText(rows.length.toLocaleString('fa-IR'), " ", msg("notebook.notes")));$('nb-list').replaceChildren();
@@ -39,7 +45,7 @@ export function createNotebook({host,toast,download,legacyNotes}){
  }
  const templateBar=document.createElement('div');templateBar.className='nb-tools';$('nb-new').after(templateBar);
  for(const [title,sections] of [['فیش تفسیری',['آیه و منبع','متن تفسیر','برداشت']],['طرح درس / منبر',['هدف','آیه و شواهد','ساختار بحث','نتیجه']],['طرح مقاله',['مسئله','شواهد','استدلال','منابع']]]){
-   const b=document.createElement('button');uiText(b, authoredLabel(title));b.onclick=()=>{$('nb-new').click();$('nb-title').value=title;$('nb-text').value=sections.map(s=>'## '+s+'\n').join('\n');edit()};templateBar.append(b);
+   const b=document.createElement('button');uiText(b, authoredLabel(title));b.onclick=()=>{if(!newNote())return;$('nb-title').value=String(authoredLabel(title));$('nb-text').value=sections.map(s=>'## '+authoredLabel(s)+'\n').join('\n');edit()};templateBar.append(b);
  }
  const links=document.createElement('nav');links.className='nb-tools';uiAttr(links, 'aria-label', msg("notebook.outline_and_note_links"));$('nb-preview').after(links);
  function noteLinks(text){
@@ -57,21 +63,23 @@ export function createNotebook({host,toast,download,legacyNotes}){
  function preview(){const text=$('nb-text').value;noteLinks(text);uiText($('nb-words'), joinText((text.trim()?text.trim().split(/\s+/).length:0).toLocaleString('fa-IR'), " ", msg("notebook.words")));$('nb-preview').replaceChildren();for(const line of text.split('\n')){const heading=/^(#{1,3})\s+(.*)$/.exec(line),p=document.createElement(heading?'h'+(heading[1].length+1):'p');const body=heading?heading[2]:line.replace(/^- /,'• ')||'\u00a0';for(const part of body.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g)){if(part.startsWith('**')&&part.endsWith('**')){const b=document.createElement('strong');uiText(b, part.slice(2,-2));p.append(b);}else if(part.startsWith('*')&&part.endsWith('*')){const e=document.createElement('em');uiText(e, part.slice(1,-1));p.append(e);}else p.append(document.createTextNode(part));}$('nb-preview').append(p);}}
  function open(id){if(dirty&&!save())return;selected=id;if(id){try{localStorage.setItem('mansour-active-note',id)}catch{}}const n=current();$('nb-empty').hidden=!!n;$('nb-editor').hidden=!n;if(!n){list();return;}$('nb-title').value=n.title;$('nb-text').value=n.text;$('nb-tags').value=n.tags;for(const f of ['nb-title','nb-text','nb-tags'])$(f).readOnly=n.trashed;uiText($('nb-star'), (n.starred ? msg("notebook.remove_star") : msg("notebook.star")));uiText($('nb-archive'), (n.archived ? msg("notebook.unarchive") : msg("notebook.archive")));for(const f of ['nb-star','nb-archive','nb-trash'])$(f).hidden=n.trashed;for(const f of ['nb-restore','nb-delete'])$(f).hidden=!n.trashed;host.querySelectorAll('[data-wrap],[data-prefix]').forEach(b=>b.disabled=n.trashed);uiText($('nb-save'), (dirty ? msg("notebook.unsaved_make_a_backup") : msg("notebook.saved_on_this_device_alt")));preview();list();}
  function edit(){const n=current();if(!n||n.trashed)return;Object.assign(n,{title:$('nb-title').value,text:$('nb-text').value,tags:$('nb-tags').value,updatedAt:new Date().toISOString()});dirty=true;uiText($('nb-save'), msg("notebook.saving"));clearTimeout(timer);timer=setTimeout(save,350);preview();list();}
- $('nb-new').onclick=()=>{if(dirty&&!save())return;const n={id:crypto.randomUUID(),title:'',text:'',tags:'',updatedAt:new Date().toISOString(),starred:false,archived:false,trashed:false};model.notes.push(n);filter='all';$('nb-search').value='';save();open(n.id);$('nb-preview').hidden=true;$('nb-text').hidden=false;$('nb-preview-toggle').setAttribute('aria-pressed','false');$('nb-title').focus();};
+ function newNote(){if(dirty&&!save())return;const n={id:crypto.randomUUID(),title:'',text:'',tags:'',updatedAt:new Date().toISOString(),starred:false,archived:false,trashed:false};if(!save({...model,notes:[...model.notes,n]}))return;filter='all';$('nb-search').value='';open(n.id);$('nb-preview').hidden=true;$('nb-text').hidden=false;$('nb-preview-toggle').setAttribute('aria-pressed','false');$('nb-title').focus();return n.id;}
+ $('nb-new').onclick=newNote;
  for(const id of ['nb-title','nb-text','nb-tags'])$(id).addEventListener('input',edit);
  $('nb-search').oninput=list;host.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;list();});
- for(const [id,field] of [['nb-star','starred'],['nb-archive','archived'],['nb-trash','trashed'],['nb-restore','trashed']])$(id).onclick=()=>{const n=current();if(!n)return;n[field]=!n[field];n.updatedAt=new Date().toISOString();save();open(n.id);};
- $('nb-delete').onclick=()=>{const n=current();if(!n?.trashed||!confirm(msg("notebook.permanently_delete_this_note")))return;model.notes=model.notes.filter(x=>x.id!==n.id);save();open(null);};
+ for(const [id,field] of [['nb-star','starred'],['nb-archive','archived'],['nb-trash','trashed'],['nb-restore','trashed']])$(id).onclick=()=>{const n=current();if(!n)return;const changed={...n,[field]:!n[field],updatedAt:new Date().toISOString()};if(save({...model,notes:model.notes.map(row=>row.id===n.id?changed:row)}))open(n.id);};
+ $('nb-delete').onclick=()=>{const n=current();if(!n?.trashed||!confirm(msg("notebook.permanently_delete_this_note")))return;if(save({...model,notes:model.notes.filter(x=>x.id!==n.id)}))open(null);};
  host.querySelectorAll('[data-wrap],[data-prefix]').forEach(b=>b.onclick=()=>{const t=$('nb-text'),start=t.selectionStart,end=t.selectionEnd,chosen=t.value.slice(start,end),mark=b.dataset.wrap;t.setRangeText(mark?mark+chosen+mark:b.dataset.prefix+chosen,start,end,'select');edit();t.focus();});
  $('nb-preview-toggle').onclick=()=>{const show=$('nb-preview').hidden;$('nb-preview').hidden=!show;$('nb-text').hidden=show;$('nb-preview-toggle').setAttribute('aria-pressed',String(show));preview();};
  $('nb-backup').onclick=()=>download('mansour-notebook.json',JSON.stringify(model,null,2),'application/json');
  $('nb-markdown').onclick=()=>download('mansour-notebook.md',model.notes.filter(n=>!n.trashed).map(n=>'# '+(n.title||'بدون عنوان')+'\n\n'+n.text+'\n\nبرچسب‌ها: '+n.tags).join('\n\n---\n\n'),'text/markdown;charset=utf-8');
- $('nb-import').onclick=()=>$('nb-file').click();$('nb-file').onchange=async()=>{try{const file=$('nb-file').files[0];if(!file)return;if(file.size>20e6)throw Error('فایل پشتیبان بیش از ۲۰ مگابایت است.');model=mergeNotebook(model,JSON.parse(await file.text()));save();open(selected||model.notes[0]?.id);toast(msg("notebook.backup_merged_with_notebook"));}catch(e){toast(e.message);}finally{$('nb-file').value='';}};
- $('nb-legacy').onclick=()=>{let count=0;for(const n of legacyNotes()){const id='verse-'+n.id;if(model.notes.some(x=>x.id===id))continue;model.notes.push({id,title:n.label||'یادداشت آیهٔ '+n.ayahId,text:n.text,tags:'یادداشت آیه',updatedAt:new Date().toISOString(),starred:false,archived:false,trashed:false});count++;}save();open(selected||model.notes[0]?.id);toast(joinText(count.toLocaleString('fa-IR'), " ", msg("notebook.verse_notes_copied_originals_retained")));};
+ $('nb-import').onclick=()=>$('nb-file').click();$('nb-file').onchange=async()=>{try{const file=$('nb-file').files[0];if(!file)return;if(file.size>20e6)throw Error('فایل پشتیبان بیش از ۲۰ مگابایت است.');const merged=mergeNotebook(model,JSON.parse(await file.text()));if(!save(merged))return;open(selected||model.notes[0]?.id);toast(msg("notebook.backup_merged_with_notebook"));}catch(e){toast(e.message);}finally{$('nb-file').value='';}};
+ $('nb-legacy').onclick=()=>{const added=[];for(const n of legacyNotes()){const id='verse-'+n.id;if(model.notes.some(x=>x.id===id))continue;added.push({id,title:n.label||'یادداشت آیهٔ '+n.ayahId,text:n.text,tags:'یادداشت آیه',updatedAt:new Date().toISOString(),starred:false,archived:false,trashed:false});}if(!save({...model,notes:[...model.notes,...added]}))return;const count=added.length;open(selected||model.notes[0]?.id);toast(joinText(count.toLocaleString('fa-IR'), " ", msg("notebook.verse_notes_copied_originals_retained")));};
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&dirty)save();});window.addEventListener('beforeunload',e=>{if(dirty&&!save()){e.preventDefault();e.returnValue='';}});
  const last=model.notes.find(n=>!n.trashed&&n.id===localStorage.getItem('mansour-active-note'));
  open(last?.id||model.notes.find(n=>!n.trashed)?.id);
  return {
+   newNote,
    cited:(s,v)=>model.notes.filter(n=>!n.trashed&&n.citation?.surah===s&&n.citation.verse===v),
    recent:()=>model.notes.filter(n=>!n.trashed&&!n.archived).sort((a,b)=>Date.parse(b.updatedAt)-Date.parse(a.updatedAt)).slice(0,4),
    open:id=>{if(model.notes.some(n=>n.id===id&&!n.trashed))open(id)},
@@ -79,8 +87,7 @@ export function createNotebook({host,toast,download,legacyNotes}){
      if(dirty&&!save())return;
      const citation=citationRecord(ref);const n={...(citation?{citation}:{}),id:crypto.randomUUID(),title:title.slice(0,200),text:body,tags:'فیش منبع',updatedAt:new Date().toISOString(),starred:false,archived:false,trashed:false};
      if(body.length>100000){toast(msg("notebook.excerpt_too_long_select_a_shorter_passage"));return}
-     model.notes.push(n);
-     if(!save()){model.notes.pop();return}
+     if(!save({...model,notes:[...model.notes,n]}))return;
      filter='all';$('nb-search').value='';open(n.id);return n.id;
    }
  };

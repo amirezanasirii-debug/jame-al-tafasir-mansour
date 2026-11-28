@@ -23,5 +23,8 @@ dist/*
 !dist/study.css
 !dist/folio.css
 !dist/workspace-layout.css
+!dist/adaptive-navigation.css
 !dist/vendor/
 !dist/mansour-brand.png
+
+!dist/research-fusion.css

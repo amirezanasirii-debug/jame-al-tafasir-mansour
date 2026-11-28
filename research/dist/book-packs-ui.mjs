@@ -27,17 +27,17 @@ export function createPackManager({load,fa,toast,openView}){
   uiText($('packs-summary'), (window.MansourBooks ? msg("book-packs-ui.0_of_1_packs_imported", localizedNumber(installed.size), localizedNumber(catalog.packs.length)) : msg("book-packs-ui.download_packs_in_a_browser_then_import")));
   uiText($('library-pack-status'), (window.MansourBooks ? msg("book-packs-ui.0_of_1_book_packs_available_locally", localizedNumber(installed.size), localizedNumber(catalog.packs.length)) : msg("book-packs-ui.download_book_packs_and_import_them_in")));
   $('packs-release').replaceChildren();
-  if(downloads.releaseUrl)$('packs-release').append(link('صفحهٔ همهٔ فایل‌های کتابخانه در گیت‌هاب ↗',downloads.releaseUrl));
+  if(downloads.releaseUrl)$('packs-release').append(link(msg('book-packs-ui.all_library_downloads_on_github'),downloads.releaseUrl));
   $('pack-list').replaceChildren();
   for(const pack of catalog.packs){
    const card=document.createElement('article');card.className='source-card pack-card';
-   const title=document.createElement('h3');uiText(title, (pack.title || pack.id));
+   const title=document.createElement('h3');const packNumber=/^کتابخانهٔ منصور — بستهٔ (\d+)$/.exec(pack.title || '');uiText(title,packNumber?msg('packs.name',Number(packNumber[1])):pack.title||pack.id);
    const info=document.createElement('p');uiText(info, msg("book-packs-ui.0_mb_1_book_collections", localizedNumber(Math.round(pack.bytes/1000000)), localizedNumber(pack.books?.length||0)));
    const state=document.createElement('strong');uiText(state, (installed.has(pack.id) ? msg("book-packs-ui.installed_and_ready") : msg("book-packs-ui.import_required")));
    const file=document.createElement('p');uiText(file, pack.file);file.dir='ltr';file.className='pack-filename';
    const actions=document.createElement('div');actions.className='pack-actions';
    const download=downloads.packs.find(p=>p.file===pack.file);
-   if(download)actions.append(link('دانلود این بسته ↗',download.url));
+   if(download)actions.append(link(msg('book-packs-ui.download_this_pack'),download.url));
    if(!installed.has(pack.id)){
     const pick=document.createElement('button');uiText(pick, msg("book-packs-ui.choose_downloaded_zip"));pick.dataset.importPack='';pick.onclick=importPack;actions.append(pick);
    }

@@ -6,7 +6,7 @@ const fa=n=>Number(n).toLocaleString('fa-IR');
 function button(parent,label,action) {
   const b=document.createElement('button'); b.type='button';uiText(b, label);b.onclick=action;parent.append(b);return b;
 }
-export function setupStudy({content,preferences:p,remember,selected,go,view,load,toast,applyAppearance}) {
+export function setupStudy({content,preferences:p,remember,selected,go,view,load,toast,applyAppearance,notebook}) {
 
   const header=document.querySelector('.topbar'),bar=document.createElement('div');
   bar.className='study-nav';header.append(bar);
@@ -79,7 +79,7 @@ export function setupStudy({content,preferences:p,remember,selected,go,view,load
   const tools=document.querySelector('.reading-controls');
   let timer;
   const stop=()=>{clearInterval(timer);timer=null;scroll.dataset.autoscroll='stopped';uiText(scroll, msg("study.start_scrolling"))};
-  const scroll=button(tools,msg("study.start_scrolling"),()=>{if(timer)return stop();scroll.dataset.autoscroll='running';uiText(scroll, msg("folio.stop_scrolling"));timer=setInterval(()=>{const s=p.focusReading?document.scrollingElement:$('verse-stream');if($('reader').hidden||document.hidden||s.scrollTop+s.clientHeight>=s.scrollHeight-1)return stop();s.scrollTop+=Number(p.scrollSpeed)||2},60)});
+  const scroll=button(tools,msg("study.start_scrolling"),()=>{if(timer)return stop();scroll.dataset.autoscroll='running';uiText(scroll, msg("folio.stop_scrolling"));timer=setInterval(()=>{const pageMode=document.body.classList.contains('android-adaptive') && $('reader').classList.contains('with-mushaf') && document.body.dataset.mode==='read';const s=pageMode || (p.focusReading && window.MansourAndroid)?document.querySelector('main'):p.focusReading?document.scrollingElement:$('verse-stream');if($('reader').hidden||document.hidden||s.scrollTop+s.clientHeight>=s.scrollHeight-1)return stop();s.scrollTop+=Number(p.scrollSpeed)||2},60)});
   selectSetting(tools,'سرعت','scrollSpeed',[[1,'آهسته'],[2,'معمولی'],[4,'سریع']],2,()=>{});
   if(window.MansourAndroid?.keepAwake){
     const awake=()=>window.MansourAndroid.keepAwake(p.awake==='on'&&!$('reader').hidden&&!document.hidden);
@@ -112,7 +112,7 @@ export function setupStudy({content,preferences:p,remember,selected,go,view,load
   document.addEventListener('keydown',e=>{if(!e.ctrlKey||document.querySelector('dialog[open]'))return;
     if(e.key.toLowerCase()==='k'||(e.shiftKey&&e.key.toLowerCase()==='f')){e.preventDefault();openSearch()}
     if(e.key.toLowerCase()==='f'&&!e.shiftKey&&!$('book').hidden){e.preventDefault();$('book-search').focus()}});
-  const addClip=(text,citation)=>{if(!$('nb-new'))return toast(msg("study.notebook_unavailable"));view('notebook');$('nb-new').click();$('nb-title').value=citation.slice(0,200);$('nb-text').value=text.slice(0,98500)+'\nمنبع: '+citation;$('nb-text').dispatchEvent(new Event('input'))};
+  const addClip=(text,citation)=>{if(!$('nb-new'))return toast(msg("study.notebook_unavailable"));view('notebook');if(!notebook?.newNote())return;$('nb-title').value=citation.slice(0,200);$('nb-text').value=text.slice(0,98500)+'\nمنبع: '+citation;$('nb-text').dispatchEvent(new Event('input'))};
   for(const [id,cite] of [['book-page-text',()=>$('book-citation').textContent],['mizan-text',()=>'المیزان، جلد '+$('mizan-volume').value+'، صفحهٔ '+$('mizan-page').value]]){
     const area=$(id);const clip=button(area.parentNode,msg("study.take_a_note_from_this_page"),()=>{const selection=getSelection();addClip(selection.rangeCount&&area.contains(selection.anchorNode)&&selection.toString()?selection.toString():area.innerText,cite())});area.after(clip);
   }
@@ -132,7 +132,7 @@ export function setupStudy({content,preferences:p,remember,selected,go,view,load
           uiText(head, joinText(col.display, " ", msg("study.meccan"), " ", localizedNumber(meccan), " ", msg("study.medinan"), " ", localizedNumber(col.occurrences.length-meccan)));report+=head.textContent+'\n';panel.append(head);const distribution=document.createElement('progress');distribution.max=col.occurrences.length||1;distribution.value=meccan;uiAttr(distribution, 'aria-label', head.textContent);panel.append(distribution);
           for(const o of col.occurrences.slice(0,12)){const a=byAddress.get(o.surah+':'+o.ayah);if(!a)continue;const words=a.text_original.split(' '),i=o.position-1;
             const label=words.slice(Math.max(0,i-3),i+4).join(' ')+' · '+content.surahs[o.surah-1].name_ar+' '+fa(o.ayah);report+=label+'\n';button(panel,label,()=>{view('reader');go(o.surah,o.ayah)})}out.append(panel)}
-        button(out,msg("study.send_comparison_to_notebook"),()=>{view('notebook');$('nb-new').click();$('nb-title').value='مقایسهٔ '+cols.map(r=>r.display).join(' و ');$('nb-text').value=report;$('nb-text').dispatchEvent(new Event('input'))});
+        button(out,msg("study.send_comparison_to_notebook"),()=>{view('notebook');if(!notebook?.newNote())return;$('nb-title').value='مقایسهٔ '+cols.map(r=>r.display).join(' و ');$('nb-text').value=report;$('nb-text').dispatchEvent(new Event('input'))});
       }catch(error){if(ticket===request)uiText(out, error.message)}};
   }
 }

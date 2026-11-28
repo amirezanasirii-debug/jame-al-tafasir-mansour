@@ -1,4 +1,7 @@
+import {quoteRange} from './quote-range.mjs';
 import {authoredLabel, joinText, localizedNumber, msg, uiAttr, uiOption, uiText} from './i18n.mjs';
+import {setupAdaptiveNavigation} from './adaptive-navigation.mjs';
+import {setupMushaf} from './mushaf-page.mjs';
 import {createWorkspaceLayout} from './workspace-layout.mjs';
 const byId=id=>document.getElementById(id);
 const number=n=>Number(n).toLocaleString('fa-IR');
@@ -11,21 +14,30 @@ function node(tag,text,className){
 function action(parent,text,fn){
   const b=node('button',text);b.type='button';b.onclick=fn;parent.append(b);return b;
 }
-export function evidenceButton({a,id,title,quote,edition,volume,page,position}){
-  const ref={surah:a.surah_id,verse:a.number,source:id,title,edition,volume,page,position};
+export function evidenceButton({a,id,title,quote,edition,volume,page,position,documentId,sectionId}){
+  const ref={surah:a.surah_id,verse:a.number,source:id,title,edition,volume,page,position,documentId,sectionId};
   const button=node('button',msg("folio.add_evidence_to_note"),'capture-source');
   button.type='button';button.dataset.source=id;button.dataset.position=position??'';
+  button.dataset.document=documentId??'';button.dataset.section=sectionId??'';button.dataset.edition=edition??'';
+  button.disabled=!(edition && documentId && sectionId && typeof quote==='string' && quote.trim());
   button.onclick=()=>{
-    const selection=window.getSelection();
     const container=button.parentElement.querySelector('.source-text');
-    const selectionText=selection?.toString().trim();
-    const selected=selectionText&&container?.contains(selection.anchorNode)&&container.contains(selection.focusNode);
-    document.dispatchEvent(new CustomEvent('mansour-capture',{detail:{ref,quote:selected?selectionText:quote}}));
+    if(!container || container.textContent!==quote || button.disabled)return;
+    const selection=window.getSelection();
+    let start=0,end=quote.length,excerpt=quote;
+    if(selection?.rangeCount && !selection.isCollapsed &&
+       container.contains(selection.anchorNode) && container.contains(selection.focusNode)){
+      const range=selection.getRangeAt(0),prefix=range.cloneRange();
+      prefix.selectNodeContents(container);prefix.setEnd(range.startContainer,range.startOffset);
+      start=prefix.toString().length;excerpt=range.toString();end=start+excerpt.length;
+    }
+    const range=quoteRange(quote,start,end,excerpt);
+    if(range)document.dispatchEvent(new CustomEvent('mansour-capture',{detail:{ref:{...ref,range},quote:excerpt}}));
   };
   return button;
 }
 
-export function setupFolio({content,selected,go,view,notebook,preferences:p,remember,toast,returningReader}){
+export function setupFolio({content,load,plain,selected,go,view,notebook,preferences:p,remember,toast,returningReader}){
   const reader=byId('reader'),home=byId('home'),grid=reader.querySelector('.study-grid');
   const canvas=node('section',undefined,'folio-canvas'),spine=node('aside',undefined,'folio-spine');
   const dock=grid.querySelector('.research-card'),single=grid.querySelector('.quran-card');
@@ -90,10 +102,11 @@ export function setupFolio({content,selected,go,view,notebook,preferences:p,reme
     for(const [key,button] of modeButtons)button.setAttribute('aria-pressed',String(key===id));
     if(id==='investigate'&&p.focusReading)byId('focus-reading').click();
   }
+  const scroller=()=>document.body.classList.contains('android-adaptive')?document.querySelector('main'):window;
   const offsets=new Map();let pendingScroll=0;
-  document.addEventListener('mansour-leave',({detail})=>{offsets.set(detail,window.scrollY)});
+  document.addEventListener('mansour-leave',({detail})=>{offsets.set(detail,scroller().scrollY??scroller().scrollTop)});
   document.addEventListener('mansour-view',({detail})=>{
-    if(activeView!==detail){push();cancelAnimationFrame(pendingScroll);pendingScroll=requestAnimationFrame(()=>window.scrollTo(0,detail==='home'?0:offsets.get(detail)||0))}activeView=detail;
+    if(activeView!==detail){push();cancelAnimationFrame(pendingScroll);pendingScroll=requestAnimationFrame(()=>scroller().scrollTo(0,detail==='home'?0:offsets.get(detail)||0))}activeView=detail;
     document.body.dataset.mode=detail==='notebook'?'compose':activeMode==='compose'?'read':activeMode;
     if(detail==='reader')activeMode=document.body.dataset.mode;
     for(const [key,b] of modeButtons)b.setAttribute('aria-pressed',String(key===document.body.dataset.mode&&(detail==='reader'||detail==='notebook')));
@@ -130,15 +143,38 @@ export function setupFolio({content,selected,go,view,notebook,preferences:p,reme
     for(const note of (notebook?.cited(a.surah_id,a.number)||[]).slice(-4))
       action(trail,note.citation.title,()=>{mode('compose');notebook.open(note.id)});
   }
+  let cancelEvidenceRestore=()=>{};
   document.addEventListener('mansour-open-evidence',({detail:r})=>{
+    cancelEvidenceRestore();
     const a=content.ayahs.find(v=>v.surah_id===r.surah&&v.number===r.verse);
     if(!a)return toast(msg("folio.verse_address_unavailable_in_this_collection"));
     mode('investigate');go(r.surah,r.verse);
     byId('tafsir-one').value=r.source;
     const panel=byId('research-body'),observer=new MutationObserver(()=>{
-      const found=Array.from(panel.querySelectorAll('.capture-source')).find(b=>b.dataset.source===r.source&&String(r.position??'')===b.dataset.position);
-      if(found){observer.disconnect();found.scrollIntoView({block:'nearest'});found.focus({preventScroll:true})}
-    });observer.observe(panel,{childList:true});setTimeout(()=>observer.disconnect(),4500);
+      const found=Array.from(panel.querySelectorAll('.capture-source')).find(b=>b.dataset.source===r.source &&
+        (r.documentId ? b.dataset.document===r.documentId && b.dataset.section===r.sectionId && b.dataset.edition===String(r.edition) :
+          String(r.position??'')===b.dataset.position));
+      if(found){
+        cancelEvidenceRestore();
+        if(activeView!=='reader'||activeMode!=='investigate')return;
+        const text=found.parentElement.querySelector('.source-text');
+        const fold=text?.closest('.fusion-long');
+        if(fold)fold.open=true;
+        found.focus({preventScroll:true});
+        const leaf=text?.firstChild;
+        if(leaf?.nodeType===Node.TEXT_NODE && r.range?.unit==='utf16' && r.range.start>=0 && r.range.end>r.range.start && r.range.end<=leaf.length){
+          const range=document.createRange();range.setStart(leaf,r.range.start);range.setEnd(leaf,r.range.end);
+          window.getSelection().removeAllRanges();window.getSelection().addRange(range);
+        }
+        (text||found).scrollIntoView({block:'nearest'});
+      }
+    });
+    const timeout=setTimeout(()=>{
+      observer.disconnect();
+      if(activeView==='reader'&&activeMode==='investigate')toast(msg('research.source_text_unavailable_in_the_current_pack'));
+    },4500);
+    cancelEvidenceRestore=()=>{observer.disconnect();clearTimeout(timeout)};
+    observer.observe(panel,{childList:true});
     document.querySelector('#tabs [data-tab=tafsir]').click();
   });
   const audioResume=()=>{const mark=p.audioPosition;if(mark&&mark.surah===selected().surah_id&&Number.isFinite(audio.duration)&&mark.time<audio.duration)audio.currentTime=mark.time};
@@ -160,4 +196,8 @@ export function setupFolio({content,selected,go,view,notebook,preferences:p,reme
   let previousScroll=0;
   window.addEventListener('scroll',()=>{const top=window.scrollY;document.body.classList.toggle('compact-folio',top>100&&top>=previousScroll);previousScroll=top},{passive:true});
   document.body.classList.add('living-folio');document.body.dataset.mode='read';render();
+  if(window.MansourAndroid) {
+    setupAdaptiveNavigation({mode,view,home,reader,notebook});
+    setupMushaf({reader,content,load,plain,selected,go,preferences:p,remember});
+  }
 }

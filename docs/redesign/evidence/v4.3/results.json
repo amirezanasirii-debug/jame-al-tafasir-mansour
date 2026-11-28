@@ -1,0 +1,209 @@
+{
+  "testedAt": "2026-11-28T18:58:49.202Z",
+  "environment": "Windows Electron; native Android host presence simulated for layout only",
+  "checks": [
+    "stable navigation and no overflow at five widths and three text scales",
+    "five theme contrast checks",
+    "three interface locales preserve canonical Quran",
+    "reduced motion",
+    "source selectors do not overlap",
+    "partial quotation persisted with exact UTF16 range",
+    "saved note returns to same source and selected quotation",
+    "missing edition reports unavailable and preserves notebook",
+    "drawer command search",
+    "grouped library"
+  ],
+  "initial": {
+    "x": 173,
+    "y": 717,
+    "gap": 0,
+    "width": 393,
+    "overflow": 0
+  },
+  "expanded": {
+    "x": 173,
+    "y": 717,
+    "gap": 0,
+    "width": 393,
+    "overflow": 0
+  },
+  "results": [
+    {
+      "width": 320,
+      "scale": 100,
+      "x": 136,
+      "y": 717,
+      "gap": 0,
+      "overflow": 0
+    },
+    {
+      "width": 320,
+      "scale": 150,
+      "x": 136,
+      "y": 707,
+      "gap": 0,
+      "overflow": 0
+    },
+    {
+      "width": 320,
+      "scale": 200,
+      "x": 136,
+      "y": 662,
+      "gap": 0,
+      "overflow": 0
+    },
+    {
+      "width": 360,
+      "scale": 100,
+      "x": 156,
+      "y": 717,
+      "gap": 0,
+      "overflow": 0
+    },
+    {
+      "width": 360,
+      "scale": 150,
+      "x": 156,
+      "y": 707,
+      "gap": 0,
+      "overflow": 0
+    },
+    {
+      "width": 360,
+      "scale": 200,
+      "x": 156,
+      "y": 698,
+      "gap": 0,
+      "overflow": 0
+    },
+    {
+      "width": 393,
+      "scale": 100,
+      "x": 173,
+      "y": 717,
+      "gap": 0,
+      "overflow": 0
+    },
+    {
+      "width": 393,
+      "scale": 150,
+      "x": 173,
+      "y": 707,
+      "gap": 0,
+      "overflow": 0
+    },
+    {
+      "width": 393,
+      "scale": 200,
+      "x": 173,
+      "y": 698,
+      "gap": 0,
+      "overflow": 0
+    },
+    {
+      "width": 430,
+      "scale": 100,
+      "x": 191,
+      "y": 717,
+      "gap": 0,
+      "overflow": 0
+    },
+    {
+      "width": 430,
+      "scale": 150,
+      "x": 191,
+      "y": 707,
+      "gap": 0,
+      "overflow": 0
+    },
+    {
+      "width": 430,
+      "scale": 200,
+      "x": 191,
+      "y": 698,
+      "gap": 0,
+      "overflow": 0
+    },
+    {
+      "width": 600,
+      "scale": 100,
+      "x": 276,
+      "y": 717,
+      "gap": 0,
+      "overflow": 0
+    },
+    {
+      "width": 600,
+      "scale": 150,
+      "x": 276,
+      "y": 707,
+      "gap": 0,
+      "overflow": 0
+    },
+    {
+      "width": 600,
+      "scale": 200,
+      "x": 276,
+      "y": 698,
+      "gap": 0,
+      "overflow": 0
+    }
+  ],
+  "contrast": [
+    {
+      "name": "ivory",
+      "colors": [
+        "rgb(17, 24, 39)",
+        "rgb(255, 248, 236)",
+        "rgb(255, 255, 255)",
+        "rgb(11, 59, 52)"
+      ],
+      "quran": 16.8022037369722,
+      "activeTab": 12.43043389363363
+    },
+    {
+      "name": "sepia",
+      "colors": [
+        "rgb(43, 33, 24)",
+        "rgb(250, 243, 227)",
+        "rgb(255, 255, 255)",
+        "rgb(20, 69, 61)"
+      ],
+      "quran": 14.244433418736628,
+      "activeTab": 10.77819812245254
+    },
+    {
+      "name": "midnight",
+      "colors": [
+        "rgb(245, 239, 230)",
+        "rgb(22, 32, 46)",
+        "rgb(8, 24, 20)",
+        "rgb(19, 185, 155)"
+      ],
+      "quran": 14.351000336038895,
+      "activeTab": 7.332755121922789
+    },
+    {
+      "name": "amoled",
+      "colors": [
+        "rgb(230, 225, 214)",
+        "rgb(14, 17, 22)",
+        "rgb(8, 24, 20)",
+        "rgb(24, 169, 142)"
+      ],
+      "quran": 14.5039169983982,
+      "activeTab": 6.172138656606476
+    },
+    {
+      "name": "high-contrast",
+      "colors": [
+        "rgb(0, 0, 0)",
+        "rgb(255, 255, 255)",
+        "rgb(255, 255, 255)",
+        "rgb(0, 51, 44)"
+      ],
+      "quran": 21,
+      "activeTab": 13.908202098585676
+    }
+  ]
+}

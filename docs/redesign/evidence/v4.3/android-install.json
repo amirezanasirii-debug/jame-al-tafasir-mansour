@@ -1,0 +1,16 @@
+{
+  "device": "36",
+  "abi": "x86_64",
+  "before": [
+    "versionCode=40300 minSdk=24 targetSdk=36",
+    "versionName=4.3.0"
+  ],
+  "install": "Performing Push Install\r\nSuccess",
+  "after": [
+    "versionCode=40300 minSdk=24 targetSdk=36",
+    "versionName=4.3.0"
+  ],
+  "launch": "Starting: Intent { cmp=org.jamealtafasir.mobile/.MainActivity }\r\nStatus: ok\r\nLaunchState: COLD\r\nActivity: org.jamealtafasir.mobile/.MainActivity\r\nTotalTime: 1858\r\nWaitTime: 1890\r\nComplete",
+  "wifi": "0",
+  "cellularData": "0"
+}

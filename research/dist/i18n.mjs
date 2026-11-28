@@ -78,6 +78,20 @@ function direction() {
   document.documentElement.lang = locale;
   document.documentElement.dir = locale === 'en' ? 'ltr' : 'rtl';
 }
+// Evidence panels may finish loading after a language change. Refresh only
+// registered interface messages when a previously detached panel is mounted.
+function refreshBindings(root) {
+  if (root.nodeType !== 1 && root.nodeType !== 3) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+  for (let n = root; n; n = walker.nextNode()) {
+    for (const [slot, phrase] of bindings.get(n) || []) {
+      const result = String(phrase);
+      if (slot === 'data') {
+        if (n.data !== result) n.data = result;
+      } else if (n.getAttribute(slot) !== result) n.setAttribute(slot, result);
+    }
+  }
+}
 export function switchLocale(next) {
   if (!Object.hasOwn(catalogs, next)) return;
   const stream = document.getElementById('verse-stream');
@@ -87,15 +101,7 @@ export function switchLocale(next) {
   locale = next;
   direction();
   globalThis.MansourAndroid?.setInterfaceLocale?.(next);
-  const walker = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
-  for (let n = document.documentElement; n; n = walker.nextNode()) {
-    const slots = bindings.get(n);
-    if (!slots) continue;
-    for (const [slot, phrase] of slots) {
-      if (slot === 'data') n.data = String(phrase);
-      else n.setAttribute(slot, String(phrase));
-    }
-  }
+  refreshBindings(document.documentElement);
   for (const select of document.querySelectorAll('[data-interface-locale]')) select.value = next;
   if (visible) stream.scrollTop += active.getBoundingClientRect().top - offset;
   try { localStorage.setItem(storageKey, next); } catch {
@@ -128,4 +134,7 @@ export function installLanguageControls() {
 if (typeof document !== 'undefined') {
   direction();
   bindMarkup(document.documentElement);
+  new MutationObserver(records => {
+    for (const record of records) for (const node of record.addedNodes) refreshBindings(node);
+  }).observe(document.documentElement, {subtree:true,childList:true});
 }
