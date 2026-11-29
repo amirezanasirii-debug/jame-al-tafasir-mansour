@@ -1,0 +1,136 @@
+/* Unified 3-Zone Workspace Architecture (V5.1)
+ * Synthesizes: QuranDesktop mini-dock + Digital Mushaf Zen focus + JamiTafasir4 synchronized ribbon. */
+.mns-arch-ribbon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  margin-bottom: 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.mns-arch-ribbon button {
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  font-size: .86rem;
+  font-weight: 600;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text);
+}
+
+.mns-arch-ribbon button:hover {
+  background: var(--soft);
+  border-color: var(--line);
+}
+
+.mns-arch-ribbon button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--panel);
+}
+
+.mns-arch-spacer {
+  flex: 1;
+}
+
+/* Floating Mini-Audio & Active Ayah Dock (inspired by QuranDesktop widget) */
+.mns-mini-dock {
+  position: fixed;
+  bottom: 14px;
+  inset-inline-start: 16px;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  box-shadow: 0 8px 24px #0002;
+  max-width: min(92vw, 420px);
+}
+
+.android-adaptive .mns-mini-dock {
+  bottom: calc(var(--adaptive-dock-size, 128px) + 8px);
+}
+
+.mns-mini-dock button {
+  min-height: 36px;
+  min-width: 36px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: .82rem;
+}
+
+.mns-mini-loc {
+  font-size: .82rem;
+  font-weight: 650;
+  color: var(--accent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Zen / Mushaf Focus Mode (inspired by Digital Mushaf) */
+body.mns-zen .topbar,
+body.mns-zen .mns-arch-ribbon,
+body.mns-zen .research-card,
+body.mns-zen .folio-spine,
+body.mns-zen .audio-box,
+body.mns-zen #note-text,
+body.mns-zen #save-note {
+  display: none !important;
+}
+
+body.mns-zen .study-grid {
+  display: block !important;
+}
+
+body.mns-zen .folio-canvas {
+  max-width: 50rem;
+  margin-inline: auto;
+}
+
+.mns-zen-exit {
+  position: fixed;
+  top: 12px;
+  inset-inline-end: 14px;
+  z-index: 12;
+  display: none;
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--panel);
+  box-shadow: 0 6px 18px #0003;
+}
+
+body.mns-zen .mns-zen-exit {
+  display: inline-flex;
+  align-items: center;
+}
+
+@media (max-width: 650px) {
+  .mns-arch-ribbon {
+    display: none;
+  }
+  .mns-mini-dock {
+    inset-inline-start: 50%;
+    transform: translateX(50%);
+  }
+  html[dir="ltr"] .mns-mini-dock {
+    transform: translateX(-50%);
+  }
+}
+
+@media print {
+  .mns-arch-ribbon,
+  .mns-mini-dock,
+  .mns-zen-exit {
+    display: none !important;
+  }
+}

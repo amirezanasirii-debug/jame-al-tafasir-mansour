@@ -1,4 +1,4 @@
-name: Build and Publish Mansour 5.0.0 (Android & Windows)
+name: Build and Publish Mansour 5.1.0 (Android & Windows)
 
 on:
   push:
@@ -67,7 +67,7 @@ jobs:
           node --test research/tests/*.test.mjs
           node research/scripts/validate.mjs
 
-      - name: Package Mansour 5.0.0 Windows Portable ZIP
+      - name: Package Mansour 5.1.0 Windows Portable ZIP
         shell: bash
         run: |
           cp -rf research/dist/* "$APP_DIR/dist/"
@@ -76,9 +76,9 @@ jobs:
           if [ "$(basename "$WIN_ROOT")" = "resources" ]; then
             WIN_ROOT="$(dirname "$WIN_ROOT")"
           fi
-          (cd "$(dirname "$WIN_ROOT")" && zip -qr "$GITHUB_WORKSPACE/out/Mansour-Research-5.0.0-Windows-Portable.zip" "$(basename "$WIN_ROOT")")
+          (cd "$(dirname "$WIN_ROOT")" && zip -qr "$GITHUB_WORKSPACE/out/Mansour-Research-5.1.0-Windows-Portable.zip" "$(basename "$WIN_ROOT")")
 
-      - name: Build Mansour 5.0.0 Android APK
+      - name: Build Mansour 5.1.0 Android APK
         shell: bash
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -96,11 +96,11 @@ jobs:
             export JAME_KEY_PASSWORD="$KEY_PASSWORD"
             ./research/gradlew -p research :android:assembleDirectRelease --no-daemon
             APK_FILE="$(find research/android/build/outputs/apk/direct/release -name '*.apk' ! -name '*-unsigned.apk' | head -n 1)"
-            cp "$APK_FILE" out/Mansour-Research-5.0.0-Android.apk
+            cp "$APK_FILE" out/Mansour-Research-5.1.0-Android.apk
           else
             ./research/gradlew -p research :android:assembleDirectDebug --no-daemon
             APK_FILE="$(find research/android/build/outputs/apk/direct/debug -name '*.apk' | head -n 1)"
-            cp "$APK_FILE" out/Mansour-Research-5.0.0-Android-Debug.apk
+            cp "$APK_FILE" out/Mansour-Research-5.1.0-Android-Debug.apk
           fi
 
       - name: Generate SHA256SUMS
@@ -110,13 +110,13 @@ jobs:
           sha256sum * > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
-      - name: Publish GitHub Release research-v5.0.0
+      - name: Publish GitHub Release research-v5.1.0
         shell: bash
         run: |
-          if ! gh release view research-v5.0.0 >/dev/null 2>&1; then
-            gh release create research-v5.0.0 \
+          if ! gh release view research-v5.1.0 >/dev/null 2>&1; then
+            gh release create research-v5.1.0 \
               --target "$GITHUB_SHA" \
               --title "جامع التفاسیر منصور ۵.۰.۰ — نسخهٔ اندروید و ویندوز" \
               --notes "انتشار نسخهٔ ۵.۰.۰ (ارتقای ابزارهای پژوهش، پیگیری پیشرفت ختم و پخش‌کنندهٔ پیشرفتهٔ صوت) شامل بستهٔ قابل نصب اندروید و نسخهٔ پرتابل ویندوز."
           fi
-          gh release upload research-v5.0.0 out/* --clobber
+          gh release upload research-v5.1.0 out/* --clobber
