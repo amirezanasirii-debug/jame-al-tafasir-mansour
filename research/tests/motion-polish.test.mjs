@@ -11,4 +11,10 @@ test('motion-polish keeps Quran surfaces static and honors reduced motion', () =
   assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
   assert.equal(typeof setupMotionPolish, 'function');
   setupMotionPolish();
+  const mushaf = readFileSync(new URL('../dist/mushaf-page.mjs', import.meta.url), 'utf8');
+  assert.match(mushaf, /touchstart/);
+  assert.match(mushaf, /touchend/);
+  const search = readFileSync(new URL('../dist/library-search.mjs', import.meta.url), 'utf8');
+  assert.match(search, /panel\.open=true/);
+  assert.match(search, /requestSubmit/);
 });

@@ -101,6 +101,62 @@
   to { opacity: 1; transform: none; }
 }
 
+  .mns-hidden-placeholder { display: none; }
+}
+
+/* Desktop & shared Mushaf page-turning + instant FTS search polish */
+.fts-jump-hint {
+  display: inline-block;
+  margin-top: 6px;
+  color: var(--accent);
+  font-weight: 650;
+  font-size: .82rem;
+}
+
+.fts-results .search-item {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-top: 10px;
+  background: var(--panel);
+}
+
+.fts-results .search-item:hover {
+  border-color: var(--accent);
+  background: var(--soft);
+}
+
+body:not(.android-adaptive)[data-mode=read] .with-mushaf .mushaf-leaf {
+  display: block;
+  width: 100%;
+  max-width: 44rem;
+  margin: 12px auto;
+  padding: 16px 24px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-inline: 3px double var(--gold, var(--line));
+  border-radius: 14px;
+}
+
+body:not(.android-adaptive) .mushaf-formats,
+body:not(.android-adaptive) .mushaf-pages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-block: 8px;
+}
+
+body:not(.android-adaptive) .mushaf-formats [aria-pressed=true] {
+  background: var(--accent);
+  color: var(--panel);
+}
+
+body:not(.android-adaptive) #reader:not(.with-mushaf) :is(.mushaf-pages, .mushaf-display, .mushaf-leaf) {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation: none !important;

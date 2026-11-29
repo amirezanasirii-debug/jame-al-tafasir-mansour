@@ -67,6 +67,19 @@ export function setupMushaf({reader,content,load,plain,selected,go,preferences,r
   const names=make('span',''),juz=make('span','');
   names.lang='ar'; names.dir='rtl'; meta.append(names,juz);
   paper.append(meta,panel,foot);
+  let swipeX=null,swipeY=null;
+  paper.addEventListener('touchstart',e=>{
+    if(e.touches.length!==1){swipeX=null;return;}
+    swipeX=e.touches[0].clientX;swipeY=e.touches[0].clientY;
+  },{passive:true});
+  paper.addEventListener('touchend',e=>{
+    if(swipeX===null||!e.changedTouches.length)return;
+    const dx=e.changedTouches[0].clientX-swipeX,dy=e.changedTouches[0].clientY-swipeY;
+    swipeX=null;swipeY=null;
+    if(Math.abs(dx)<60||Math.abs(dy)>45)return;
+    const direction=dx>0?1:-1;
+    if(pages.has(selected().page+direction))goPage(selected().page+direction);
+  },{passive:true});
   const book=btn(format,'mushaf.book',()=>change(true));
   const study=btn(format,'mushaf.study',()=>change(false));
   const address=btn(format,'study.choose_surah_and_verse',()=>document.querySelector('.folio-location').click());
