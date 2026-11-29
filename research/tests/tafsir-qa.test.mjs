@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {searchTafsirPassages, extractQueryTerms} from '../dist/tafsir-qa.mjs';
+import {searchTafsirPassages, extractQueryTerms, passageRanges} from '../dist/tafsir-qa.mjs';
 
 test('tafsir Q&A extracts terms and returns only matching verbatim passages', () => {
   const {core} = extractQueryTerms('شأن نزول این آیه چیست؟');
@@ -32,4 +32,15 @@ test('tafsir Q&A extracts terms and returns only matching verbatim passages', ()
 
   const empty = searchTafsirPassages('ستاره‌شناسی کهکشانی', sources);
   assert.equal(empty.length, 0);
+});
+
+test('Q&A preserves exact source offsets, repeated phrases and whitespace',()=>{
+  const text='  رحمت خدا  در این آیه\n\n  رحمت خدا  در این آیه\n'+('کلمه  '.repeat(150));
+  const spans=passageRanges(text);
+  assert.ok(spans.length>3);
+  for(const s of spans)assert.equal(text.slice(s.start,s.end),s.excerpt);
+  assert.notEqual(spans[0].start,spans[1].start);
+  const hits=searchTafsirPassages('رحمت',[{bookId:'moyassar',bookTitle:'source',text,ref:{source:'moyassar',documentId:'content.json'}}]);
+  assert.equal(hits.length,2);
+  for(const h of hits)assert.equal(text.slice(h.ref.range.start,h.ref.range.end),h.excerpt);
 });
