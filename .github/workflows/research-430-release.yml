@@ -40,7 +40,12 @@ jobs:
 
       - name: Install Android SDK 36
         shell: bash
-        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+        run: |
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+          set +o pipefail
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          set -o pipefail
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
 
       - name: Download base offline assets from 2.9.0-preview.2
         shell: bash
