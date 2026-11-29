@@ -1,0 +1,108 @@
+/* Smooth, calm motion & navigation polish (V4.4).
+ * Sacred-surface rule: Quranic text and mushaf leaves never animate. */
+:root {
+  --mns-ease: cubic-bezier(.22, .8, .22, 1);
+  --mns-duration: 280ms;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .view:not([hidden]) {
+    animation: mnsViewIn var(--mns-duration) var(--mns-ease) both;
+  }
+
+  .folio-modes button,
+  .adaptive-nav button,
+  .adaptive-rail button,
+  .tabs button,
+  .study-nav button,
+  .top-actions button,
+  #drawer-items button,
+  .fusion-cards button {
+    transition:
+      background-color 220ms var(--mns-ease),
+      color 200ms var(--mns-ease),
+      border-color 200ms var(--mns-ease),
+      box-shadow 220ms var(--mns-ease),
+      transform 180ms var(--mns-ease);
+  }
+
+  .folio-modes button:active,
+  .adaptive-nav button:active,
+  .adaptive-rail button:active,
+  .tabs button:active,
+  .fusion-cards button:active {
+    transform: scale(.97);
+  }
+
+  .source-card,
+  .book-card,
+  .ref-card,
+  .note-card,
+  .fusion-trail,
+  .fusion-sources,
+  .fusion-shelf,
+  .fusion-long {
+    transition:
+      border-color 220ms var(--mns-ease),
+      box-shadow 240ms var(--mns-ease),
+      background-color 220ms var(--mns-ease);
+  }
+
+  .adaptive-choices:not([hidden]) button {
+    animation: mnsSatelliteIn 240ms var(--mns-ease) both;
+  }
+  .adaptive-choices:not([hidden]) button:nth-child(2) {
+    animation-delay: 35ms;
+  }
+  .adaptive-choices:not([hidden]) button:nth-child(3) {
+    animation-delay: 70ms;
+  }
+
+  dialog[open] {
+    animation: mnsDialogIn 260ms var(--mns-ease) both;
+  }
+
+  #toast:not([hidden]) {
+    animation: mnsToastIn 260ms var(--mns-ease) both;
+  }
+
+  /* Keep sacred Quranic surfaces strictly static */
+  .quran-text,
+  .stream-arabic,
+  .home-verse,
+  .mushaf-leaf,
+  .mushaf-text,
+  .mushaf-unit,
+  .mushaf-marker {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@keyframes mnsViewIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes mnsSatelliteIn {
+  from { opacity: 0; transform: translateY(10px) scale(.92); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes mnsDialogIn {
+  from { opacity: 0; transform: translateY(12px) scale(.97); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes mnsToastIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
