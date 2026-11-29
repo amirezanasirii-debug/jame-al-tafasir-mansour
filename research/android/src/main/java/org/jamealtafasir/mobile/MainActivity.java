@@ -419,11 +419,17 @@ public final class MainActivity extends Activity {
             );
         }
         InputStream stream = descriptor.createInputStream();
-        long skipped = 0;
-        while (skipped < start) {
-            long step = stream.skip(start - skipped);
-            if (step <= 0) throw new IOException("Could not seek bundled audio");
-            skipped += step;
+        try {
+            long skipped = 0;
+            while (skipped < start) {
+                long step = stream.skip(start - skipped);
+                if (step <= 0) throw new IOException("Could not seek bundled audio");
+                skipped += step;
+            }
+        } catch (IOException | RuntimeException ex) {
+            try { stream.close(); } catch (IOException ignored) {}
+            try { descriptor.close(); } catch (IOException ignored) {}
+            throw ex;
         }
         long responseLength = end - start + 1;
         Map<String, String> headers = new HashMap<>(baseHeaders);

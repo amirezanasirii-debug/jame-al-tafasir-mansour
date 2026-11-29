@@ -205,7 +205,7 @@ export function setupAdaptiveNavigation({mode, view, home, reader, notebook}) {
   const back = window.jameBack;
   window.jameBack = () => {
     if (!choices.hidden) {expand(false, true);return true;}
-    return back();
+    return typeof back === 'function' ? back() : false;
   };
   appearance.setAttribute('aria-haspopup','dialog');
   translate();

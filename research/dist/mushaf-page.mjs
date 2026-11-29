@@ -139,8 +139,9 @@ export function setupMushaf({reader,content,load,plain,selected,go,preferences,r
       for (const entry of book.entries) if (wanted.has(entry.ayah_id)) entries.set(entry.ayah_id,entry.text);
     } else if (choice.startsWith('noor:')) {
       const chapters=new Set(glosses.map(el=>Number(el.dataset.chapter)));
-      await Promise.all([...chapters].map(async id=>{
-        const chunk=await load('research-data/'+id+'.json',true);
+      await Promise.allSettled([...chapters].map(async id=>{
+        let chunk;
+        try { chunk=await load('research-data/'+id+'.json',true); } catch { return; }
         for (const el of glosses.filter(g=>Number(g.dataset.chapter)===id)) {
           const row=chunk?.translations?.[el.dataset.ayah]?.find(r=>String(r.bookId)===choice.slice(5));
           if (row) entries.set(Number(el.dataset.gloss),row.text);
