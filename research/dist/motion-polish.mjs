@@ -10,9 +10,10 @@ export function setupMotionPolish() {
     );
   }
 
-  // Ctrl+K / Cmd+K opens the searchable tools menu (or focuses reader search).
+  // Ctrl+Shift+K / Cmd+Shift+K opens the searchable tools menu without conflicting with Ctrl+K Quran search.
   document.addEventListener('keydown', (event) => {
-    if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'k') return;
+    if (!(event.metaKey || event.ctrlKey) || !event.shiftKey || event.altKey || event.key.toLowerCase() !== 'k') return;
+    if (document.querySelector('dialog[open]')) return;
     const drawer = document.getElementById('tools-drawer');
     const trigger = document.getElementById('tools-menu');
     if (drawer && trigger && !drawer.open) {
@@ -20,12 +21,6 @@ export function setupMotionPolish() {
       trigger.click();
       const menuSearch = drawer.querySelector('.fusion-menu-search');
       if (menuSearch) requestAnimationFrame(() => menuSearch.focus());
-      return;
-    }
-    const searchInput = document.getElementById('search');
-    if (searchInput && !document.getElementById('reader')?.hidden) {
-      event.preventDefault();
-      searchInput.focus();
     }
   });
 }

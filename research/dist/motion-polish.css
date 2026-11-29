@@ -6,7 +6,9 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .view:not([hidden]) {
+  .view:not(#reader):not([hidden]),
+  #reader:not([hidden]) .research-card,
+  #reader:not([hidden]) .reader-toolbar {
     animation: mnsViewIn var(--mns-duration) var(--mns-ease) both;
   }
 
