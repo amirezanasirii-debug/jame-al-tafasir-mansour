@@ -157,6 +157,28 @@ body:not(.android-adaptive) #reader:not(.with-mushaf) :is(.mushaf-pages, .mushaf
   display: none;
 }
 
+.qa-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.qa-chip {
+  font-size: .82rem;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--accent);
+  border: 1px solid var(--line);
+}
+
+.qa-answer .source-text {
+  line-height: 2;
+  margin-block: 8px 12px;
+  white-space: pre-wrap;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation: none !important;
