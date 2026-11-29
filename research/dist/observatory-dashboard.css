@@ -1,0 +1,72 @@
+/* Session-First Observatory 3.0 (V6.0) — RTL/LTR logical layout */
+.obs-dashboard {
+  display: grid;
+  gap: 14px;
+  margin-block: 14px;
+}
+
+.obs-command-strip,
+.obs-quick-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.obs-cmd-btn,
+.obs-quick-btn,
+.obs-resume-btn,
+.obs-clear-btn {
+  min-height: 44px;
+}
+
+.obs-session-card,
+.obs-history {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--gold);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: grid;
+  gap: 10px;
+}
+
+.obs-session-card h3,
+.obs-history h4 {
+  margin: 0;
+  color: var(--accent);
+}
+
+.obs-session-meta,
+.obs-empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: .92rem;
+}
+
+.obs-history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.obs-history-list {
+  display: grid;
+  gap: 6px;
+}
+
+.obs-history-item {
+  width: 100%;
+  text-align: start;
+  min-height: 44px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .obs-cmd-btn,
+  .obs-quick-btn,
+  .obs-history-item {
+    transition: background-color 180ms var(--mns-ease, ease), border-color 180ms var(--mns-ease, ease);
+  }
+}

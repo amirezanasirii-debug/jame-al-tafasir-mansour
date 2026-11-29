@@ -1,0 +1,393 @@
+/* ==========================================================================
+   Mansour Design System 3.0 (Visual Identity 6.0)
+   Restrained editorial typography, 6-theme semantic tokens, 3 density modes,
+   and strict static preservation for sacred Quranic surfaces.
+   ========================================================================== */
+
+:root,
+html {
+  /* Semantic Color Tokens (harmonized with legacy --bg/--panel/--text/--ink/--accent/--gold/--line) */
+  --ds3-bg: var(--bg, #faf7f2);
+  --ds3-surface: var(--panel, #ffffff);
+  --ds3-surface-elevated: #ffffff;
+  --ds3-surface-soft: var(--soft, #f2ece1);
+  --ds3-text: var(--text, var(--ink, #1a202c));
+  --ds3-ink: var(--ds3-text);
+  --ds3-muted: var(--muted, #5a6577);
+  --ds3-accent: var(--accent, #0b3b34);
+  --ds3-on-accent: #ffffff;
+  --ds3-gold: var(--gold, #c9a24d);
+  --ds3-line: var(--line, #e2d9c8);
+  --ds3-quran-ink: var(--quran, #111827);
+  --ds3-translation-ink: var(--translation, #2d4a43);
+  --ds3-highlight: var(--highlight, #ffefcd);
+
+  /* Typography */
+  --ds3-font-ui: 'Vazirmatn', 'IRANSansWeb', Tahoma, system-ui, sans-serif;
+  --ds3-font-quran: 'Amiri Quran', 'Amiri', serif;
+  --ds3-font-prose: 'Vazirmatn', 'Noto Naskh Arabic', serif;
+  --ds3-text-xs: 0.75rem;
+  --ds3-text-sm: 0.875rem;
+  --ds3-text-base: var(--reading, 19px);
+  --ds3-text-lg: 1.125rem;
+  --ds3-text-xl: 1.375rem;
+  --ds3-text-2xl: 1.75rem;
+  --ds3-leading-ui: 1.7;
+  --ds3-leading-prose: var(--spacing, 2.15);
+  --ds3-leading-quran: 2.4;
+
+  /* Spacing Scale */
+  --ds3-space-1: 4px;
+  --ds3-space-2: 8px;
+  --ds3-space-3: 12px;
+  --ds3-space-4: 16px;
+  --ds3-space-5: 20px;
+  --ds3-space-6: 24px;
+  --ds3-space-8: 32px;
+  --ds3-space-10: 40px;
+
+  /* Layout & Density Defaults (comfortable) */
+  --ds3-container-max: 1240px;
+  --ds3-panel-pad: var(--ds3-space-6);
+  --ds3-grid-gap: var(--ds3-space-5);
+  --ds3-control-min-h: 44px;
+
+  /* Radii & Elevation (quiet, no excessive glassmorphism) */
+  --ds3-radius-sm: 8px;
+  --ds3-radius-md: 12px;
+  --ds3-radius-lg: 18px;
+  --ds3-radius-pill: 999px;
+  --ds3-shadow-sm: 0 1px 2px rgba(15, 23, 34, 0.05);
+  --ds3-shadow-md: 0 6px 18px rgba(15, 23, 34, 0.08);
+  --ds3-shadow-lg: 0 14px 34px rgba(15, 23, 34, 0.12);
+
+  /* Motion */
+  --ds3-ease: cubic-bezier(0.22, 0.8, 0.22, 1);
+  --ds3-duration: 220ms;
+}
+
+/* --------------------------------------------------------------------------
+   6 Semantic Themes (data-ds3-theme on :root / html)
+   Bridges both --ds3-* tokens and legacy tokens (--bg, --panel, --text, etc.)
+   -------------------------------------------------------------------------- */
+
+:root[data-ds3-theme="ivory"],
+html[data-ds3-theme="ivory"] {
+  color-scheme: light;
+  --bg: #faf7f2;
+  --panel: #ffffff;
+  --soft: #f2ece1;
+  --text: #1a202c;
+  --ink: #1a202c;
+  --muted: #5a6577;
+  --accent: #0b3b34;
+  --gold: #c9a24d;
+  --line: #e2d9c8;
+  --quran: #111827;
+  --translation: #2d4a43;
+  --highlight: #ffefcd;
+
+  --ds3-bg: #faf7f2;
+  --ds3-surface: #ffffff;
+  --ds3-surface-elevated: #ffffff;
+  --ds3-surface-soft: #f2ece1;
+  --ds3-text: #1a202c;
+  --ds3-ink: #1a202c;
+  --ds3-muted: #5a6577;
+  --ds3-accent: #0b3b34;
+  --ds3-on-accent: #ffffff;
+  --ds3-gold: #c9a24d;
+  --ds3-line: #e2d9c8;
+  --ds3-quran-ink: #111827;
+  --ds3-translation-ink: #2d4a43;
+  --ds3-highlight: #ffefcd;
+  --ds3-shadow-sm: 0 1px 2px rgba(26, 32, 44, 0.05);
+  --ds3-shadow-md: 0 6px 18px rgba(26, 32, 44, 0.08);
+  --ds3-shadow-lg: 0 14px 34px rgba(26, 32, 44, 0.12);
+}
+
+:root[data-ds3-theme="emerald"],
+html[data-ds3-theme="emerald"] {
+  color-scheme: light;
+  --bg: #f3f4ef;
+  --panel: #fffefa;
+  --soft: #e9f1e8;
+  --text: #1d3832;
+  --ink: #1d3832;
+  --muted: #586e63;
+  --accent: #1c6958;
+  --gold: #b58c4f;
+  --line: #e1e7df;
+  --quran: #122622;
+  --translation: #254840;
+  --highlight: #e5f2e1;
+
+  --ds3-bg: #f3f4ef;
+  --ds3-surface: #fffefa;
+  --ds3-surface-elevated: #ffffff;
+  --ds3-surface-soft: #e9f1e8;
+  --ds3-text: #1d3832;
+  --ds3-ink: #1d3832;
+  --ds3-muted: #586e63;
+  --ds3-accent: #1c6958;
+  --ds3-on-accent: #ffffff;
+  --ds3-gold: #b58c4f;
+  --ds3-line: #e1e7df;
+  --ds3-quran-ink: #122622;
+  --ds3-translation-ink: #254840;
+  --ds3-highlight: #e5f2e1;
+  --ds3-shadow-sm: 0 1px 2px rgba(29, 56, 50, 0.05);
+  --ds3-shadow-md: 0 6px 18px rgba(29, 56, 50, 0.08);
+  --ds3-shadow-lg: 0 14px 34px rgba(29, 56, 50, 0.12);
+}
+
+:root[data-ds3-theme="sepia"],
+html[data-ds3-theme="sepia"] {
+  color-scheme: light;
+  --bg: #f4ecd8;
+  --panel: #faf3e3;
+  --soft: #eae0c8;
+  --text: #362a1f;
+  --ink: #362a1f;
+  --muted: #6e5b49;
+  --accent: #14453d;
+  --gold: #a67c2e;
+  --line: #d9ccb2;
+  --quran: #2b2118;
+  --translation: #4e3b2b;
+  --highlight: #edddb9;
+
+  --ds3-bg: #f4ecd8;
+  --ds3-surface: #faf3e3;
+  --ds3-surface-elevated: #fffaf0;
+  --ds3-surface-soft: #eae0c8;
+  --ds3-text: #362a1f;
+  --ds3-ink: #362a1f;
+  --ds3-muted: #6e5b49;
+  --ds3-accent: #14453d;
+  --ds3-on-accent: #ffffff;
+  --ds3-gold: #a67c2e;
+  --ds3-line: #d9ccb2;
+  --ds3-quran-ink: #2b2118;
+  --ds3-translation-ink: #4e3b2b;
+  --ds3-highlight: #edddb9;
+  --ds3-shadow-sm: 0 1px 2px rgba(54, 42, 31, 0.06);
+  --ds3-shadow-md: 0 6px 18px rgba(54, 42, 31, 0.1);
+  --ds3-shadow-lg: 0 14px 34px rgba(54, 42, 31, 0.14);
+}
+
+:root[data-ds3-theme="midnight"],
+html[data-ds3-theme="midnight"] {
+  color-scheme: dark;
+  --bg: #0f1722;
+  --panel: #16202e;
+  --soft: #1c293b;
+  --text: #e2e8f0;
+  --ink: #e2e8f0;
+  --muted: #94a3b8;
+  --accent: #13b99b;
+  --gold: #e8c46a;
+  --line: #263549;
+  --quran: #f5efe6;
+  --translation: #a8d8c8;
+  --highlight: #3d382a;
+
+  --ds3-bg: #0f1722;
+  --ds3-surface: #16202e;
+  --ds3-surface-elevated: #1e2b3d;
+  --ds3-surface-soft: #1c293b;
+  --ds3-text: #e2e8f0;
+  --ds3-ink: #e2e8f0;
+  --ds3-muted: #94a3b8;
+  --ds3-accent: #13b99b;
+  --ds3-on-accent: #071614;
+  --ds3-gold: #e8c46a;
+  --ds3-line: #263549;
+  --ds3-quran-ink: #f5efe6;
+  --ds3-translation-ink: #a8d8c8;
+  --ds3-highlight: #3d382a;
+  --ds3-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --ds3-shadow-md: 0 6px 18px rgba(0, 0, 0, 0.38);
+  --ds3-shadow-lg: 0 14px 34px rgba(0, 0, 0, 0.48);
+}
+
+:root[data-ds3-theme="amoled"],
+html[data-ds3-theme="amoled"] {
+  color-scheme: dark;
+  --bg: #000000;
+  --panel: #0e1116;
+  --soft: #161b22;
+  --text: #d4dce4;
+  --ink: #d4dce4;
+  --muted: #8b949e;
+  --accent: #18a98e;
+  --gold: #d4af37;
+  --line: #21262d;
+  --quran: #e6e1d6;
+  --translation: #9ec9bc;
+  --highlight: #332e19;
+
+  --ds3-bg: #000000;
+  --ds3-surface: #0e1116;
+  --ds3-surface-elevated: #161b22;
+  --ds3-surface-soft: #161b22;
+  --ds3-text: #d4dce4;
+  --ds3-ink: #d4dce4;
+  --ds3-muted: #8b949e;
+  --ds3-accent: #18a98e;
+  --ds3-on-accent: #051411;
+  --ds3-gold: #d4af37;
+  --ds3-line: #21262d;
+  --ds3-quran-ink: #e6e1d6;
+  --ds3-translation-ink: #9ec9bc;
+  --ds3-highlight: #332e19;
+  --ds3-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --ds3-shadow-md: 0 6px 18px rgba(0, 0, 0, 0.65);
+  --ds3-shadow-lg: 0 14px 34px rgba(0, 0, 0, 0.78);
+}
+
+:root[data-ds3-theme="contrast"],
+html[data-ds3-theme="contrast"] {
+  color-scheme: dark;
+  --bg: #000000;
+  --panel: #080808;
+  --soft: #242424;
+  --text: #ffffff;
+  --ink: #ffffff;
+  --muted: #e2e2e2;
+  --accent: #ffe600;
+  --gold: #ffe600;
+  --line: #aaaaaa;
+  --quran: #ffffff;
+  --translation: #f5f5f5;
+  --highlight: #3a3300;
+
+  --ds3-bg: #000000;
+  --ds3-surface: #080808;
+  --ds3-surface-elevated: #141414;
+  --ds3-surface-soft: #242424;
+  --ds3-text: #ffffff;
+  --ds3-ink: #ffffff;
+  --ds3-muted: #e2e2e2;
+  --ds3-accent: #ffe600;
+  --ds3-on-accent: #000000;
+  --ds3-gold: #ffe600;
+  --ds3-line: #aaaaaa;
+  --ds3-quran-ink: #ffffff;
+  --ds3-translation-ink: #f5f5f5;
+  --ds3-highlight: #3a3300;
+  --ds3-shadow-sm: none;
+  --ds3-shadow-md: 0 0 0 1px #aaaaaa;
+  --ds3-shadow-lg: 0 0 0 2px #ffe600;
+}
+
+/* --------------------------------------------------------------------------
+   3 Density Modes (data-density on :root / html)
+   -------------------------------------------------------------------------- */
+
+:root[data-density="compact"],
+html[data-density="compact"] {
+  --ds3-panel-pad: var(--ds3-space-4);
+  --ds3-grid-gap: var(--ds3-space-3);
+  --ds3-leading-prose: 1.9;
+  --ds3-control-min-h: 40px;
+}
+
+:root[data-density="compact"] :is(.quran-card, .research-card, .reading-pane, .source-card, .note-card, .ref-card) {
+  padding: var(--ds3-panel-pad);
+}
+
+:root[data-density="compact"] .study-grid {
+  gap: var(--ds3-grid-gap);
+}
+
+:root[data-density="compact"] .reader-toolbar {
+  gap: var(--ds3-space-2);
+  margin-block: var(--ds3-space-2) var(--ds3-space-3);
+}
+
+:root[data-density="comfortable"],
+html[data-density="comfortable"] {
+  --ds3-panel-pad: var(--ds3-space-6);
+  --ds3-grid-gap: var(--ds3-space-5);
+  --ds3-leading-prose: 2.15;
+  --ds3-control-min-h: 44px;
+}
+
+:root[data-density="focus"],
+html[data-density="focus"] {
+  --ds3-container-max: 960px;
+  --ds3-panel-pad: var(--ds3-space-8);
+  --ds3-grid-gap: var(--ds3-space-6);
+  --ds3-leading-prose: 2.35;
+  --ds3-control-min-h: 46px;
+}
+
+:root[data-density="focus"] :is(.quran-card, .reading-pane, .book-paper, .paper) {
+  padding: var(--ds3-panel-pad);
+  max-width: var(--ds3-container-max);
+  margin-inline: auto;
+}
+
+:root[data-density="focus"] :is(.search-box, .eyebrow, .footnote) {
+  opacity: 0.85;
+}
+
+/* --------------------------------------------------------------------------
+   Shared Surface & Focus Primitives (Design System 3.0)
+   -------------------------------------------------------------------------- */
+
+:root[data-ds3-theme] body {
+  background: var(--ds3-bg);
+  color: var(--ds3-text);
+  font-family: var(--ds3-font-ui);
+}
+
+:root[data-ds3-theme] .primary {
+  background: var(--ds3-accent);
+  color: var(--ds3-on-accent);
+  border-color: transparent;
+}
+
+:root[data-ds3-theme] :is(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--ds3-gold);
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   Sacred Surface Lock (MANDATORY RED LINE)
+   Quranic text and mushaf leaves must remain strictly static:
+   no animations, no transitions, no transforms, no synthetic font skew.
+   -------------------------------------------------------------------------- */
+
+.quran-text,
+.mushaf-leaf,
+.mushaf-text,
+.mushaf-unit,
+.mushaf-marker,
+.stream-arabic,
+.home-verse {
+  animation: none !important;
+  transition: none !important;
+  transform: none !important;
+  font-synthesis: none;
+}
+
+/* --------------------------------------------------------------------------
+   Reduced Motion Accessibility
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  html {
+    --ds3-duration: 0ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

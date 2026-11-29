@@ -23,8 +23,8 @@ android {
         applicationId = "org.jamealtafasir.mobile"
         minSdk = 24
         targetSdk = 36
-        versionCode = 50100
-        versionName = "5.1.0"
+        versionCode = 60000
+        versionName = "6.0.0"
 
         vectorDrawables.useSupportLibrary = false
     }

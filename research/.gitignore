@@ -28,3 +28,6 @@ dist/*
 !dist/mansour-brand.png
 
 !dist/research-fusion.css
+!dist/design-system-3.css
+!dist/observatory-dashboard.css
+!dist/orbit-navigation.css

@@ -1,0 +1,62 @@
+/* Orbit Adaptive Navigation (MANSOUR INFINITY GRANDMASTER 6.0)
+ * 3-pane desktop, 2-pane tablet, 1-pane + floating Android dock without overlapping Quran text. */
+
+:root {
+  --orbit-dock-height: 84px;
+  --orbit-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --orbit-gap: clamp(12px, 2vw, 24px);
+}
+
+/* Desktop 3-pane layout (>= 1100px) */
+body[data-orbit-mode="desktop-3pane"] .research-workspace .study-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.95fr);
+  gap: var(--orbit-gap);
+  align-items: start;
+}
+
+body[data-orbit-mode="desktop-3pane"] .research-workspace .folio-canvas {
+  min-inline-size: 0;
+}
+
+/* Tablet 2-pane layout (760px - 1099px) */
+body[data-orbit-mode="tablet-2pane"] .research-workspace .study-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.85fr);
+  gap: clamp(10px, 1.6vw, 18px);
+  align-items: start;
+}
+
+/* Mobile 1-pane + floating dock (< 760px or Android adaptive) */
+body[data-orbit-mode="mobile-1pane"] .research-workspace .study-grid {
+  display: block;
+}
+
+body[data-orbit-mode="mobile-1pane"] main,
+body.android-adaptive main {
+  padding-bottom: calc(var(--orbit-dock-height, 84px) + var(--orbit-safe-bottom, 0px) + 16px);
+  scroll-padding-bottom: calc(var(--orbit-dock-height, 84px) + var(--orbit-safe-bottom, 0px) + 20px);
+}
+
+body[data-orbit-mode="mobile-1pane"] :is(.folio-canvas, #verse-stream, .mushaf-leaf, .quran-text) {
+  scroll-margin-bottom: calc(var(--orbit-dock-height, 84px) + var(--orbit-safe-bottom, 0px) + 16px);
+}
+
+body[data-orbit-mode="mobile-1pane"] .research-workspace .folio-canvas {
+  padding-bottom: calc(var(--orbit-dock-height, 84px) + var(--orbit-safe-bottom, 0px) + 16px);
+}
+
+/* Keep Quran surfaces static and crisp during layout transitions */
+.quran-text,
+.stream-arabic,
+.mushaf-leaf {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-orbit-mode] * {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
