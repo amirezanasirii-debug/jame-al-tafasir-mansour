@@ -609,6 +609,24 @@ section.view,
   box-shadow: none !important;
 }
 
+.session-sidebar :is(.row, .khatm-actions, .plan-row, .setting) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.session-sidebar .source-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.session-sidebar select,
+.session-sidebar button {
+  max-width: 100%;
+}
+
 @media (max-width: 760px) {
   body:not(.android-adaptive) main {
     margin-inline-start: 0 !important;

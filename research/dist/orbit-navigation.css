@@ -76,7 +76,7 @@ body[data-theme="contrast"] {
 /* Desktop 3-pane layout (>= 1100px) */
 body[data-orbit-mode="desktop-3pane"] .research-workspace .study-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.95fr);
+  grid-template-columns: minmax(110px, 0.24fr) minmax(0, 1.25fr) minmax(320px, var(--dock-width, 0.95fr));
   gap: var(--orbit-gap);
   align-items: start;
 }
@@ -91,6 +91,10 @@ body[data-orbit-mode="tablet-2pane"] .research-workspace .study-grid {
   grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.85fr);
   gap: clamp(10px, 1.6vw, 18px);
   align-items: start;
+}
+
+body[data-orbit-mode="tablet-2pane"] .research-workspace .folio-spine {
+  display: none;
 }
 
 /* Mobile 1-pane + 5-item bottom bar & floating dock (< 760px or Android adaptive) */
