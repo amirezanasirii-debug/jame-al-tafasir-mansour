@@ -1,4 +1,5 @@
 import {groupLibrary, prepareEvidence, sourceCards} from './research-fusion.mjs';
+import {setupMotionPolish} from './motion-polish.mjs';
 import {installLanguageControls, authoredLabel, joinText, localizedNumber, msg, uiAttr, uiMarkup, uiText} from './i18n.mjs';
 import {createNotebook} from './notebook.mjs';
 import {renderBookmarkPanel,bookmarkRows} from './bookmark-folders.mjs';
@@ -111,7 +112,7 @@ $('import-notes').onclick=()=>$('import-file').click();$('import-file').onchange
 $('mizan-volume').onchange=()=>loadMizanVolume().catch(e=>toast(e.message));$('mizan-page').onchange=renderMizanPage;for(const [id,d]of [['mizan-prev',-1],['mizan-next',1]])$(id).onclick=()=>{const s=$('mizan-page');s.selectedIndex=Math.min(s.options.length-1,Math.max(0,s.selectedIndex+d));renderMizanPage();};
 document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.key.toLowerCase()==='k'){e.preventDefault();setView('reader');$('search').focus();}if(e.ctrlKey&&e.key.toLowerCase()==='s'&&activeView==='reader'){e.preventDefault();$('save-note').click();}});
 async function openMizanAt(volume,page){if(!mizanCatalog)await loadMizan();setView('mizan');$('mizan-volume').value=volume;await loadMizanVolume();$('mizan-page').value=page;renderMizanPage();}
-init().then(()=>{setupSearch({content,manifest:fullManifest,openBook:(...args)=>bookReader.open(...args),openMizan:openMizanAt,go:setSurah,view:setView,load:data,toast,notebook});setupResearchControls();setupStudy({content, preferences, remember, selected:()=>selected, go:setSurah, view:setView, load:data, toast, applyAppearance, notebook});setupFolio({content,load:data,plain,selected:()=>selected,go:setSurah,view:setView,notebook,preferences,remember,toast,returningReader});installLanguageControls()}).catch(e=>{uiText($('loading'), msg("research.setup_failed_0", e.message));document.body.dataset.error=e.message;});
+init().then(()=>{setupSearch({content,manifest:fullManifest,openBook:(...args)=>bookReader.open(...args),openMizan:openMizanAt,go:setSurah,view:setView,load:data,toast,notebook});setupResearchControls();setupStudy({content, preferences, remember, selected:()=>selected, go:setSurah, view:setView, load:data, toast, applyAppearance, notebook});setupFolio({content,load:data,plain,selected:()=>selected,go:setSurah,view:setView,notebook,preferences,remember,toast,returningReader});installLanguageControls();setupMotionPolish()}).catch(e=>{uiText($('loading'), msg("research.setup_failed_0", e.message));document.body.dataset.error=e.message;});
 
 function setupResearchControls(){
   const first=$('tafsir-one');
