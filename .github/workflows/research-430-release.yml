@@ -40,9 +40,7 @@ jobs:
 
       - name: Install Android SDK 36
         shell: bash
-        run: |
-          yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
 
       - name: Download base offline assets from 2.9.0-preview.2
         shell: bash
