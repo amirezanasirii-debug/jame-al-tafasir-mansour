@@ -133,8 +133,12 @@ export function setupOrbitNavigation(options = {}) {
   document.documentElement.style.setProperty('--orbit-float-space', `${dockHeight}px`);
   document.documentElement.style.setProperty('--orbit-nav-height', `${navHeight}px`);
 
+  const hasAdaptiveDock = Boolean(
+    document.body.classList.contains('android-adaptive') || document.querySelector('.adaptive-dock')
+  );
+
   let bottomBar = document.getElementById('orbit-bottom-nav');
-  if (!bottomBar && options.renderBottomNav !== false) {
+  if (!bottomBar && !hasAdaptiveDock && options.renderBottomNav !== false) {
     bottomBar = document.createElement('nav');
     bottomBar.id = 'orbit-bottom-nav';
     bottomBar.className = 'orbit-bottom';
@@ -163,6 +167,8 @@ export function setupOrbitNavigation(options = {}) {
   }
 
   let currentMode = null;
+  let lastTheme = document.documentElement.dataset.theme || document.body.dataset.theme || '';
+  let lastDensity = document.documentElement.dataset.density || document.body.dataset.density || '';
   let rafId = 0;
 
   const readCurrentAnchor = () => {
@@ -174,25 +180,33 @@ export function setupOrbitNavigation(options = {}) {
     return createVerseAnchor(selected);
   };
 
-  const applyAndPreserve = () => {
-    const anchor = readCurrentAnchor();
+  const applyAndPreserve = (forceAnchor = false) => {
     const isAndroid = document.body.classList.contains('android-adaptive');
     const nextMode = resolveOrbitMode(window.innerWidth, { androidAdaptive: isAndroid });
+    const nextTheme = document.documentElement.dataset.theme || document.body.dataset.theme || '';
+    const nextDensity = document.documentElement.dataset.density || document.body.dataset.density || '';
+    const modeChanged = nextMode !== currentMode;
+    const appearanceChanged = nextTheme !== lastTheme || nextDensity !== lastDensity;
 
     if (bottomBar) {
-      bottomBar.hidden = nextMode !== 'mobile-1pane';
+      bottomBar.hidden = isAndroid || nextMode !== 'mobile-1pane';
     }
 
-    if (nextMode !== currentMode) {
+    if (modeChanged) {
       currentMode = nextMode;
       document.body.dataset.orbitMode = nextMode;
       options.onModeChange?.(nextMode);
     }
+    lastTheme = nextTheme;
+    lastDensity = nextDensity;
 
-    if (anchor) {
-      const container = document.getElementById('reader') || document.body;
-      const result = preserveVerseAnchor(container, anchor);
-      options.onAnchorRestore?.(result);
+    if ((forceAnchor || modeChanged || appearanceChanged) && !document.hidden) {
+      const anchor = readCurrentAnchor();
+      if (anchor) {
+        const container = document.getElementById('reader') || document.body;
+        const result = preserveVerseAnchor(container, anchor);
+        options.onAnchorRestore?.(result);
+      }
     }
   };
 
@@ -200,12 +214,12 @@ export function setupOrbitNavigation(options = {}) {
     if (rafId) cancelAnimationFrame(rafId);
     rafId = requestAnimationFrame(() => {
       rafId = 0;
-      applyAndPreserve();
+      applyAndPreserve(false);
     });
   };
 
-  applyAndPreserve();
-  window.addEventListener('resize', scheduleSync, { passive: true });
+  applyAndPreserve(false);
+  window.addEventListener('resize', () => applyAndPreserve(true), { passive: true });
 
   const observer = typeof MutationObserver !== 'undefined'
     ? new MutationObserver(scheduleSync)
@@ -214,11 +228,11 @@ export function setupOrbitNavigation(options = {}) {
   if (observer) {
     observer.observe(document.body, {
       attributes: true,
-      attributeFilter: ['class', 'data-theme', 'data-density', 'style']
+      attributeFilter: ['data-theme', 'data-density']
     });
     observer.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ['data-theme', 'data-density', 'lang', 'dir', 'style']
+      attributeFilter: ['data-theme', 'data-density', 'lang', 'dir']
     });
   }
 

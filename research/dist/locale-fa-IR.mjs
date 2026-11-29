@@ -701,7 +701,7 @@ export default {
   "workspace-layout.hizb": "·  حزب",
   "workspace-layout.page": "·  صفحهٔ",
   "workspace-layout.evidence_for": "شواهدِ",
-  "home.start": "شروع تلاوت",
+  "home.start": "شروع مطالعه",
   "home.layout": "چیدمان خانه",
   "home.editorial": "ادامهٔ مطالعه و پژوهش",
   "home.commands": "ابزارها در ابتدا",

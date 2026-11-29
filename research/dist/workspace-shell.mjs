@@ -18,9 +18,10 @@ export function setupWorkspaceShell({view, onOpenMushaf, onOpenQA, onOpenSearch,
     );
   }
 
+  const isAndroidAdaptive = document.body.classList.contains('android-adaptive');
   const main = document.querySelector('main');
   const topbar = main?.querySelector('.topbar');
-  if (!main || !topbar || document.getElementById('mns-arch-ribbon')) return null;
+  if (!main || !topbar || isAndroidAdaptive || document.getElementById('mns-arch-ribbon')) return null;
 
   const ribbon = document.createElement('nav');
   ribbon.id = 'mns-arch-ribbon';
