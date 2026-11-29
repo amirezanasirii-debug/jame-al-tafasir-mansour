@@ -6,8 +6,8 @@ export const TABS = Object.freeze(['tafsir','evidence','notes']);
 
 export const MESSAGES = Object.freeze({
  'fa-IR': {
-  app:'جامع التفاسیر منصور', home:'خانه',read:'تلاوت',investigate:'کاوش',compose:'تدوین',more:'بیشتر',
-  currentStudy:'مطالعهٔ جاری',continueReading:'ادامهٔ مطالعه',startReading:'شروع تلاوت',
+  app:'جامع التفاسیر منصور', home:'خانه',read:'مطالعه',investigate:'کاوش',compose:'تدوین',more:'بیشتر',
+  currentStudy:'مطالعهٔ جاری',continueReading:'ادامهٔ مطالعه',startReading:'شروع مطالعه',
   library:'کتابخانه',tafsir:'تفاسیر',lexicon:'واژه‌نامه',search:'جست‌وجو',notebook:'دفتر پژوهش',
   recentNotes:'یادداشت‌های اخیر',emptyNotes:'هنوز یادداشتی ثبت نشده است.',
   readingProgress:'پیشرفت مطالعه',selectVerse:'انتخاب سوره و آیه',quranText:'متن آیه',translation:'ترجمه',
@@ -25,8 +25,8 @@ export const MESSAGES = Object.freeze({
   openEvidence:'بازکردن شواهد',confirmed:'تأیید شده',
  },
  ar: {
-  app:'جامع التفاسير منصور',home:'الرئيسية',read:'التلاوة',investigate:'البحث',compose:'الكتابة',more:'المزيد',
-  currentStudy:'الدراسة الحالية',continueReading:'متابعة القراءة',startReading:'بدء التلاوة',
+  app:'جامع التفاسير منصور',home:'الرئيسية',read:'المصحف',investigate:'البحث',compose:'الكتابة',more:'المزيد',
+  currentStudy:'الدراسة الحالية',continueReading:'متابعة القراءة',startReading:'بدء القراءة',
   library:'المكتبة',tafsir:'التفاسير',lexicon:'المعجم',search:'البحث',notebook:'دفتر البحث',
   recentNotes:'الملاحظات الأخيرة',emptyNotes:'لا توجد ملاحظات بعد.',
   readingProgress:'تقدم الدراسة',selectVerse:'اختيار السورة والآية',quranText:'نص الآية',translation:'الترجمة',
@@ -35,7 +35,7 @@ export const MESSAGES = Object.freeze({
   noTranslation:'الترجمة المختارة غير متاحة.',
   noEvidence:'لا توجد شواهد متاحة لهذه الآية.',notReady:'لم يتم ربط هذا القسم ببيانات فعلية بعد.',
   openCommands:'فتح الأوامر السريعة',closeCommands:'إغلاق الأوامر السريعة',
-  openReading:'الذهاب إلى التلاوة',openResearch:'الذهاب إلى البحث',openNotes:'الذهاب إلى الدفتر',
+  openReading:'الذهاب إلى المصحف',openResearch:'الذهاب إلى البحث',openNotes:'الذهاب إلى الدفتر',
   accessibilityTitle:'إجراءات سريعة',readSettings:'إعدادات القراءة',openSearch:'البحث',
   noSession:'اختر سورة وآية لبدء القراءة.',sessionRef:'الآية الحالية',
   sourceUnavailable:'المصدر غير متاح',missingSource:'الإحالة غير متاحة حتى اكتمال معلومات المصدر.',

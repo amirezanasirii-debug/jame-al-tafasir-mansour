@@ -83,7 +83,7 @@ export function setupStudy({content,preferences:p,remember,selected,go,view,load
   selectSetting(tools,'سرعت','scrollSpeed',[[1,'آهسته'],[2,'معمولی'],[4,'سریع']],2,()=>{});
   if(window.MansourAndroid?.keepAwake){
     const awake=()=>window.MansourAndroid.keepAwake(p.awake==='on'&&!$('reader').hidden&&!document.hidden);
-    selectSetting(settings,'صفحه هنگام تلاوت','awake',[['off','عادی'],['on','روشن بماند']],'off',awake);
+    selectSetting(settings,'صفحه هنگام مطالعه','awake',[['off','عادی'],['on','روشن بماند']],'off',awake);
     new MutationObserver(awake).observe($('reader'),{attributes:true,attributeFilter:['hidden']});document.addEventListener('visibilitychange',awake);
   }
   const plan=document.createElement('section');plan.className='source-card';uiMarkup(plan, '<h3>برنامهٔ ختم</h3><p role="status"></p>');
@@ -93,7 +93,7 @@ export function setupStudy({content,preferences:p,remember,selected,go,view,load
   selectSetting(plan,'مدت ختم','planDays',[[30,'۳۰ روز'],[60,'۶۰ روز']],30,progress);
   button(plan,msg("study.resume_plan"),()=>{const a=content.ayahs.find(a=>a.page===Math.min(604,(p.khatmahPage||0)+1));if(a){view('reader');go(a.surah_id,a.number)}});
   button(tools,msg("study.mark_this_page_as_read"),()=>{p.khatmahPage=selected().page;remember();progress();toast(msg("study.reading_progress_saved"))});
-  for(const [key,title] of [['researchPin','پژوهش'],['readingPin','تلاوت']]){
+  for(const [key,title] of [['researchPin','پژوهش'],['readingPin','مطالعه']]){
     button(tools,joinText(msg("study.pin"), " ", authoredLabel(title)),()=>{p[key]=selected().id;remember();pin.hidden=false;toast(msg("study.pin_saved"))});
     const pin=button(plan,joinText(msg("study.open_pin"), " ", authoredLabel(title)),()=>{const a=content.ayahs[p[key]-1];if(a){view('reader');go(a.surah_id,a.number)}});pin.hidden=!p[key];
   }

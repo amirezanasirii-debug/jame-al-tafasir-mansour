@@ -59,7 +59,6 @@ export function createWorkspaceLayout({home,canvas,dossier,single,dock,spine,mod
  const details=element('details','verse-inspector');details.append(element('summary',null,msg("workspace-layout.selected_verse_and_tools")));
  single.before(details);details.append(single);
  const tools=element('div','dossier-actions');
- command(tools,msg("workspace-layout.listen"),()=>{const player=$('audio');player.scrollIntoView({block:'center'});if(player.paused)player.play().catch(()=>toast(msg("workspace-layout.audio_playback_failed"))) ;else player.pause()});
  for(const [t,k] of [['تفسیر','tafsir'],['واژگان','words'],['روایت','hadith'],['آیات مرتبط','related']])command(tools,authoredLabel(t),()=>{mode('investigate');document.querySelector('#tabs [data-tab="'+k+'"]').click()});
  command(tools,msg("study.go_to_verse"),openJump);
  const toolMenu=element('details','verse-tool-menu');toolMenu.append(element('summary',null,msg('workspace-layout.selected_verse_and_tools')),tools);dossier.after(readingFormat,toolMenu);

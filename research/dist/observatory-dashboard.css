@@ -19,7 +19,74 @@
   min-height: 44px;
 }
 
-.obs-session-card,
+.obs-hero-card {
+  position: relative;
+  min-height: 195px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 13px;
+  padding: 24px 20px;
+  background: #0b3b34;
+  color: #fffdf9;
+  border: 1px solid rgba(182, 154, 97, .35);
+  border-radius: 22px;
+  box-shadow: 0 7px 20px #00000014;
+}
+
+.obs-hero-card::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 16px;
+  top: 16px;
+  inline-size: 45px;
+  block-size: 3px;
+  background: #b69a61;
+  border-radius: 3px;
+}
+
+.obs-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(182, 154, 97, .2);
+  border: 1px solid #b69a61;
+  color: #fffdf9;
+  font-size: .8rem;
+  font-weight: 650;
+}
+
+.obs-hero-title {
+  margin: 0;
+  color: #fffdf9;
+  font-size: clamp(1.06rem, 4.4vw, 1.5rem);
+  line-height: 1.75;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.obs-hero-empty {
+  margin: 0;
+  color: rgba(255, 253, 249, .85);
+  font-size: .95rem;
+}
+
+.obs-resume-btn {
+  border-radius: 999px;
+  padding: 10px 20px;
+  background: #b69a61;
+  color: #0b3b34;
+  border: 0;
+  font-weight: 750;
+}
+
+.obs-resume-btn:hover {
+  background: #fffdf9;
+  color: #0b3b34;
+}
+
 .obs-history {
   background: var(--panel);
   border: 1px solid var(--line);
@@ -30,13 +97,11 @@
   gap: 10px;
 }
 
-.obs-session-card h3,
 .obs-history h4 {
   margin: 0;
   color: var(--accent);
 }
 
-.obs-session-meta,
 .obs-empty {
   margin: 0;
   color: var(--muted);

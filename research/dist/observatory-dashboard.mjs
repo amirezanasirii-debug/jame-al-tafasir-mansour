@@ -104,7 +104,7 @@ export function setupObservatoryDashboard({host, selected, tafsir, go, view, toa
   const commandStrip = document.createElement('div');
   commandStrip.className = 'obs-command-strip';
   const sessionCard = document.createElement('article');
-  sessionCard.className = 'obs-session-card';
+  sessionCard.className = 'obs-session-card obs-hero-card';
   const quickBar = document.createElement('nav');
   quickBar.className = 'obs-quick-bar';
   uiAttr(quickBar, 'aria-label', t('observatory.quick_access', 'دسترسی سریع'));
@@ -132,13 +132,17 @@ export function setupObservatoryDashboard({host, selected, tafsir, go, view, toa
   makeBtn(commandStrip, t('observatory.cmd_library', 'کتابخانه'), 'obs-cmd-btn', () => view?.('library'));
   makeBtn(commandStrip, t('observatory.cmd_settings', 'تنظیمات'), 'obs-cmd-btn', () => view?.('settings'));
 
-  for (const [dest, label] of [
-    ['reader', t('observatory.quick_reader', 'قرآن و تفسیر')],
-    ['words', t('observatory.quick_words', 'واژه‌نامه')],
-    ['mizan', t('observatory.quick_mizan', 'المیزان')],
-    ['notes', t('observatory.quick_notes', 'نشان‌ها و یادداشت‌ها')]
+  for (const [dest, label, onAction] of [
+    ['reader', t('observatory.quick_reader', 'قرآن و تفسیر'), null],
+    ['reader', t('observatory.quick_qa', 'پرسش و پاسخ هوشمند'), () => {
+      view?.('reader');
+      document.querySelector('#tabs [data-tab="qa"]')?.click();
+    }],
+    ['words', t('observatory.quick_words', 'واژه‌نامه'), null],
+    ['mizan', t('observatory.quick_mizan', 'المیزان'), null],
+    ['notes', t('observatory.quick_notes', 'نشان‌ها و یادداشت‌ها'), null]
   ]) {
-    makeBtn(quickBar, label, 'obs-quick-btn', () => view?.(dest));
+    makeBtn(quickBar, label, 'obs-quick-btn', onAction || (() => view?.(dest)));
   }
 
   function render() {
@@ -146,25 +150,26 @@ export function setupObservatoryDashboard({host, selected, tafsir, go, view, toa
     const snap = buildObservatorySnapshot({state, selected: null});
 
     sessionCard.replaceChildren();
-    const sHead = document.createElement('h3');
-    uiText(sHead, t('observatory.active_session', 'جلسهٔ فعال پژوهش'));
-    sessionCard.append(sHead);
+    const badge = document.createElement('span');
+    badge.className = 'obs-hero-badge';
+    uiText(badge, t('observatory.current_study', 'مطالعهٔ جاری'));
+    sessionCard.append(badge);
 
     if (snap.hasSession && snap.activeSession) {
       const s = snap.activeSession;
-      const meta = document.createElement('p');
-      meta.className = 'obs-session-meta';
+      const title = document.createElement('h3');
+      title.className = 'obs-hero-title';
       const label = `${s.surahName || s.surah} · ${t('observatory.verse', 'آیهٔ')} ${String(localizedNumber(s.verse))}`
         + (s.tafsirTitle ? ` — ${s.tafsirTitle}` : '');
-      uiText(meta, label);
-      sessionCard.append(meta);
-      makeBtn(sessionCard, t('observatory.resume_session', 'ادامهٔ جلسهٔ قبلی'), 'primary obs-resume-btn', () => {
+      uiText(title, label);
+      sessionCard.append(title);
+      makeBtn(sessionCard, t('observatory.continue_study', 'ادامهٔ مطالعه ←'), 'obs-resume-btn', () => {
         go?.(s.surah, s.verse);
         view?.('reader');
       });
     } else {
       const empty = document.createElement('p');
-      empty.className = 'obs-empty';
+      empty.className = 'obs-hero-empty';
       uiText(empty, t('observatory.no_session', 'هنوز جلسهٔ فعالی ثبت نشده است.'));
       sessionCard.append(empty);
     }

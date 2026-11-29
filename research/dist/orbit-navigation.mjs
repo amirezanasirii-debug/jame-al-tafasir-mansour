@@ -1,9 +1,23 @@
-/* Orbit Adaptive Navigation (MANSOUR INFINITY GRANDMASTER 6.0) */
+/* Orbit Adaptive Navigation (6.1.0) */
 
 export const ORBIT_BREAKPOINTS = {
   desktop: 1100,
   tablet: 760
 };
+
+export const ORBIT_PALETTE = {
+  canvas: '#faf7f2',
+  primary: '#0b3b34',
+  gold: '#b69a61'
+};
+
+export const ORBIT_DESTINATIONS = [
+  { id: 'home', label: 'خانه' },
+  { id: 'study', label: 'مطالعه' },
+  { id: 'mushaf', label: 'مصحف' },
+  { id: 'search', label: 'جست‌وجو' },
+  { id: 'notebook', label: 'دفتر فیش' }
+];
 
 /**
  * Resolves the Orbit layout mode from viewport width and platform flags.
@@ -20,17 +34,19 @@ export function resolveOrbitMode(width, options = {}) {
 }
 
 /**
- * Computes safe bottom padding (px) so floating docks never cover Quran text.
+ * Computes safe bottom padding (px) so bottom bar & floating dock never cover Quran text.
  * @param {'desktop-3pane' | 'tablet-2pane' | 'mobile-1pane'} mode
  * @param {number} [dockHeight=84]
  * @param {number} [safeAreaBottom=0]
+ * @param {number} [navHeight=78]
  * @returns {number}
  */
-export function getSafeBottomPadding(mode, dockHeight = 84, safeAreaBottom = 0) {
+export function getSafeBottomPadding(mode, dockHeight = 84, safeAreaBottom = 0, navHeight = 78) {
   if (mode !== 'mobile-1pane') return 24;
   const dock = Number.isFinite(dockHeight) && dockHeight > 0 ? dockHeight : 84;
+  const nav = Number.isFinite(navHeight) && navHeight > 0 ? navHeight : 78;
   const inset = Number.isFinite(safeAreaBottom) && safeAreaBottom > 0 ? safeAreaBottom : 0;
-  return dock + inset + 16;
+  return nav + dock + inset + 20;
 }
 
 /**
@@ -96,8 +112,8 @@ export function preserveVerseAnchor(container, anchor, options = {}) {
 }
 
 /**
- * Attaches Orbit adaptive navigation observers (resize, theme, density) in browser environments.
- * @param {{ getAnchor?: () => any, onModeChange?: (mode: string) => void, onAnchorRestore?: (result: any) => void, dockHeight?: number }} [options]
+ * Attaches Orbit adaptive navigation (5-item bottom bar, floating quick-actions, resize/theme/density anchor).
+ * @param {{ getAnchor?: () => any, onNavigate?: (id: string) => void, onModeChange?: (mode: string) => void, onAnchorRestore?: (result: any) => void, dockHeight?: number, navHeight?: number }} [options]
  */
 export function setupOrbitNavigation(options = {}) {
   if (typeof document === 'undefined' || typeof window === 'undefined') return null;
@@ -112,7 +128,39 @@ export function setupOrbitNavigation(options = {}) {
   }
 
   const dockHeight = Number.isFinite(options.dockHeight) ? options.dockHeight : 84;
+  const navHeight = Number.isFinite(options.navHeight) ? options.navHeight : 78;
   document.documentElement.style.setProperty('--orbit-dock-height', `${dockHeight}px`);
+  document.documentElement.style.setProperty('--orbit-float-space', `${dockHeight}px`);
+  document.documentElement.style.setProperty('--orbit-nav-height', `${navHeight}px`);
+
+  let bottomBar = document.getElementById('orbit-bottom-nav');
+  if (!bottomBar && options.renderBottomNav !== false) {
+    bottomBar = document.createElement('nav');
+    bottomBar.id = 'orbit-bottom-nav';
+    bottomBar.className = 'orbit-bottom';
+    bottomBar.setAttribute('aria-label', 'ناوبری اصلی مطالعه و مصحف');
+
+    for (const dest of ORBIT_DESTINATIONS) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'orbit-bottom-item';
+      btn.dataset.orbitDest = dest.id;
+      const label = document.createElement('span');
+      label.textContent = dest.label;
+      btn.append(label);
+      btn.onclick = () => {
+        for (const item of bottomBar.querySelectorAll('.orbit-bottom-item')) {
+          item.removeAttribute('aria-current');
+          item.classList.remove('is-selected');
+        }
+        btn.setAttribute('aria-current', 'page');
+        btn.classList.add('is-selected');
+        options.onNavigate?.(dest.id);
+      };
+      bottomBar.append(btn);
+    }
+    document.body.append(bottomBar);
+  }
 
   let currentMode = null;
   let rafId = 0;
@@ -130,6 +178,10 @@ export function setupOrbitNavigation(options = {}) {
     const anchor = readCurrentAnchor();
     const isAndroid = document.body.classList.contains('android-adaptive');
     const nextMode = resolveOrbitMode(window.innerWidth, { androidAdaptive: isAndroid });
+
+    if (bottomBar) {
+      bottomBar.hidden = nextMode !== 'mobile-1pane';
+    }
 
     if (nextMode !== currentMode) {
       currentMode = nextMode;
@@ -177,6 +229,7 @@ export function setupOrbitNavigation(options = {}) {
       if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener('resize', scheduleSync);
       observer?.disconnect();
+      bottomBar?.remove();
     }
   };
 }

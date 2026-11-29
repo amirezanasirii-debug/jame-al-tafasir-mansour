@@ -62,25 +62,7 @@ export function setupFolio({content,load,plain,selected,go,view,notebook,prefere
   action(sizing,msg("folio.reset"),()=>{width.value=34;size();width.onchange()});
   const dossier=node('header',undefined,'surah-dossier'),surahNumber=node('span',undefined,'surah-no'),surahTitle=node('h2'),surahMeta=node('p');
   const summary=node('div');summary.append(surahTitle,surahMeta);dossier.append(surahNumber,summary);canvas.prepend(dossier);
-  const ribbon=single.querySelector('.audio-box');ribbon.classList.add('sound-ribbon');ribbon.tabIndex=0;canvas.append(ribbon);
-  const audio=byId('audio'),audioTools=node('details');audioTools.append(node('summary',msg("folio.recitation_settings")));ribbon.append(audioTools);
-  const rate=node('select'),speed=node('label',msg("folio.playback_speed"));uiAttr(rate,'aria-label',msg("folio.playback_speed"));for(const v of [.75,1,1.25,1.5])rate.append(uiOption(joinText(localizedNumber(v),'×'), v));
-  speed.append(rate);audioTools.append(speed);rate.value=p.audioRate||1;audio.playbackRate=Number(rate.value)||1;
-  rate.onchange=()=>{audio.playbackRate=+rate.value;p.audioRate=+rate.value;remember()};audio.addEventListener('loadedmetadata',()=>{audio.playbackRate=Number(rate.value)||1});
-  const repeat=node('select'),repeatLabel=node('label',msg("audio.repeat_mode"));uiAttr(repeat,'aria-label',msg("audio.repeat_mode"));
-  for(const [val,key] of [['none','audio.repeat_none'],['surah','audio.repeat_surah'],['next','audio.repeat_next']])repeat.append(uiOption(msg(key),val));
-  repeatLabel.append(repeat);const repeatStatus=node('span',undefined,'audio-repeat-status');repeatStatus.setAttribute('role','status');repeatStatus.setAttribute('aria-live','polite');
-  audioTools.append(repeatLabel,repeatStatus);
-  const applyRepeatMode=mode=>{const m=['none','surah','next'].includes(mode)?mode:'none';audio.loop=m==='surah';uiText(repeatStatus,msg('audio.repeat_status_'+m));};
-  repeat.value=['none','surah','next'].includes(p.audioRepeat)?p.audioRepeat:'none';applyRepeatMode(repeat.value);
-  repeat.onchange=()=>{p.audioRepeat=repeat.value;remember();applyRepeatMode(repeat.value)};
-  audio.addEventListener('ended',()=>{if((p.audioRepeat||'none')==='next'){const cur=selected();if(cur&&cur.surah_id<114){go(cur.surah_id+1,1);audio.play().catch(()=>{})}}});
-  const seekAudio=delta=>{if(Number.isFinite(audio.duration))audio.currentTime=Math.min(audio.duration,Math.max(0,audio.currentTime+delta))};
-  for(const [key,delta] of [['audio.seek_backward_10',-10],['audio.seek_forward_10',10]]){const b=action(audioTools,msg(key),()=>seekAudio(delta));uiAttr(b,'aria-label',msg(key));b.disabled=!audio.readyState;audio.addEventListener('loadedmetadata',()=>b.disabled=false);audio.addEventListener('emptied',()=>b.disabled=true)}
-  ribbon.addEventListener('keydown',e=>{const tag=e.target?.tagName;if(tag==='SELECT'||tag==='INPUT'||tag==='BUTTON')return;if(e.code==='Space'||e.key===' '){e.preventDefault();if(audio.paused)audio.play().catch(()=>{});else audio.pause();return}if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const rtl=document.documentElement.dir!=='ltr';const delta=e.key==='ArrowLeft'?(rtl?10:-10):(rtl?-10:10);if(Number.isFinite(audio.duration)){e.preventDefault();seekAudio(delta)}}});
-  const sleep=node('select'),sleepLabel=node('label',msg("folio.sleep_timer"));for(const m of [0,10,20,30])sleep.append(uiOption((m ? joinText(localizedNumber(m), " ", msg("folio.minutes")) : msg("folio.off")), m));sleepLabel.append(sleep);audioTools.append(sleepLabel);
-  let sleepTimer;sleep.onchange=()=>{clearTimeout(sleepTimer);if(+sleep.value)sleepTimer=setTimeout(()=>{audio.pause();sleep.value='0'},Number(sleep.value)*60000)};
-  audio.addEventListener('error',()=>{toast(msg("folio.recitation_unavailable_the_verse_text_remains_available"))});
+  single.querySelector('.audio-box')?.remove();
   const spineTitle=node('h3',msg("folio.evidence_trail"));const current=node('p'),trail=node('div'),historyList=node('div');
   spine.append(spineTitle,current,trail,node('h4',msg("folio.recent_verses")),historyList);
   const homeCopy=home.querySelector('.welcome-copy'),homeTitle=homeCopy.querySelector('h2'),homeVerse=homeTitle.nextElementSibling;
@@ -100,7 +82,7 @@ export function setupFolio({content,load,plain,selected,go,view,notebook,prefere
   const contact=node('button',undefined,'folio-location');contact.type='button';contact.onclick=()=>byId('jump-title')&&document.querySelector('.study-nav button:nth-child(3)').click();
   document.querySelector('.topbar').append(contact);
   const modeButtons=new Map();
-  for(const [id,title] of [['read','تلاوت'],['investigate','کاوش'],['compose','تدوین']])modeButtons.set(id,action(rail,authoredLabel(title),()=>mode(id)));
+  for(const [id,title] of [['read','مطالعه'],['investigate','کاوش'],['compose','تدوین']])modeButtons.set(id,action(rail,authoredLabel(title),()=>mode(id)));
 
   function label(a){return joinText(content.surahs[a.surah_id-1].name_ar, ' · ', authoredLabel('آیهٔ'), ' ', localizedNumber(a.number))}
   function currentState(){const a=selected();return {view:activeView,mode:activeMode,s:a.surah_id,v:a.number,offset:stream.scrollTop}}
@@ -187,10 +169,6 @@ export function setupFolio({content,load,plain,selected,go,view,notebook,prefere
     observer.observe(panel,{childList:true});
     document.querySelector('#tabs [data-tab=tafsir]').click();
   });
-  const audioResume=()=>{const mark=p.audioPosition;if(mark&&mark.surah===selected().surah_id&&Number.isFinite(audio.duration)&&mark.time<audio.duration)audio.currentTime=mark.time};
-  const saveAudio=()=>{if(audio.readyState&&Number.isFinite(audio.currentTime)){p.audioPosition={surah:selected().surah_id,time:audio.currentTime};remember()}};
-  audio.addEventListener('loadedmetadata',audioResume);audio.addEventListener('pause',saveAudio);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)saveAudio()});window.addEventListener('pagehide',saveAudio);
   for(const event of ['pointerdown','wheel'])stream.addEventListener(event,()=>{const b=toolbar.querySelector('[data-autoscroll=running]');if(b)b.click()},{passive:true});
   document.addEventListener('mansour-verse',render);
   document.addEventListener('mansour-capture',({detail:{ref,quote}})=>{

@@ -109,7 +109,9 @@ export function setupAdaptiveNavigation({mode, view, home, reader, notebook}) {
     draft.open = true;
     select('#note-text').focus();
   });
-  reader.querySelector('.sound-ribbon').before(related);
+  const relatedAnchor = reader.querySelector('.folio-draft') || reader.querySelector('.quran-card');
+  if (relatedAnchor) relatedAnchor.before(related);
+  else reader.append(related);
 
   const dock = make('footer', 'adaptive-dock');
   const floating = make('div', 'adaptive-commands');

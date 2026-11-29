@@ -1,10 +1,76 @@
-/* Orbit Adaptive Navigation (MANSOUR INFINITY GRANDMASTER 6.0)
- * 3-pane desktop, 2-pane tablet, 1-pane + floating Android dock without overlapping Quran text. */
+/* Orbit Adaptive Navigation (6.1.0)
+ * Integrates 5-item modern bottom bar, floating quick-actions & launcher palette (#faf7f2 / #0b3b34 / #b69a61),
+ * 3-pane desktop, 2-pane tablet, 1-pane mobile without overlapping Quran text. */
 
 :root {
+  --orbit-canvas: #faf7f2;
+  --orbit-surface: #fffaf2;
+  --orbit-ink: #172b27;
+  --orbit-muted: #56625e;
+  --orbit-primary: #0b3b34;
+  --orbit-on-primary: #fffaf0;
+  --orbit-gold: #b69a61;
+  --orbit-rule: #dcd6c8;
+  --orbit-focus: #106f60;
+  --orbit-highlight: rgba(11, 59, 52, 0.12);
+  --orbit-nav-height: 78px;
+  --orbit-float-space: 84px;
   --orbit-dock-height: 84px;
   --orbit-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --orbit-safe-top: env(safe-area-inset-top, 0px);
   --orbit-gap: clamp(12px, 2vw, 24px);
+}
+
+body[data-theme="midnight"] {
+  --orbit-canvas: #0f1722;
+  --orbit-surface: #16202e;
+  --orbit-ink: #f4f0e9;
+  --orbit-muted: #bcc5ce;
+  --orbit-primary: #27ab96;
+  --orbit-on-primary: #041a17;
+  --orbit-gold: #e8c46a;
+  --orbit-rule: #354152;
+  --orbit-focus: #45cbb0;
+  --orbit-highlight: rgba(39, 171, 150, 0.2);
+}
+
+body[data-theme="amoled"] {
+  --orbit-canvas: #000000;
+  --orbit-surface: #0e1116;
+  --orbit-ink: #ece9e1;
+  --orbit-muted: #c1c5ce;
+  --orbit-primary: #29b79e;
+  --orbit-on-primary: #021710;
+  --orbit-gold: #d4af37;
+  --orbit-rule: #33383c;
+  --orbit-focus: #45cbb0;
+  --orbit-highlight: rgba(39, 171, 150, 0.2);
+}
+
+body[data-theme="sepia"] {
+  --orbit-canvas: #f4ecd8;
+  --orbit-surface: #fcf5e6;
+  --orbit-ink: #33291f;
+  --orbit-muted: #665449;
+  --orbit-primary: #14453d;
+  --orbit-on-primary: #ffffff;
+  --orbit-gold: #a67c2e;
+  --orbit-rule: #d5c4a9;
+  --orbit-focus: #14453d;
+  --orbit-highlight: rgba(166, 124, 46, 0.2);
+}
+
+body[data-theme="contrast"] {
+  --orbit-canvas: #ffffff;
+  --orbit-surface: #ffffff;
+  --orbit-ink: #000000;
+  --orbit-muted: #171717;
+  --orbit-primary: #00332c;
+  --orbit-on-primary: #ffffff;
+  --orbit-gold: #3c2b10;
+  --orbit-rule: #000000;
+  --orbit-focus: #00332c;
+  --orbit-highlight: #eeeeee;
 }
 
 /* Desktop 3-pane layout (>= 1100px) */
@@ -27,23 +93,187 @@ body[data-orbit-mode="tablet-2pane"] .research-workspace .study-grid {
   align-items: start;
 }
 
-/* Mobile 1-pane + floating dock (< 760px or Android adaptive) */
+/* Mobile 1-pane + 5-item bottom bar & floating dock (< 760px or Android adaptive) */
 body[data-orbit-mode="mobile-1pane"] .research-workspace .study-grid {
   display: block;
 }
 
 body[data-orbit-mode="mobile-1pane"] main,
 body.android-adaptive main {
-  padding-bottom: calc(var(--orbit-dock-height, 84px) + var(--orbit-safe-bottom, 0px) + 16px);
-  scroll-padding-bottom: calc(var(--orbit-dock-height, 84px) + var(--orbit-safe-bottom, 0px) + 20px);
+  padding-bottom: calc(var(--orbit-nav-height, 78px) + var(--orbit-float-space, 84px) + var(--orbit-safe-bottom, 0px) + 20px);
+  scroll-padding-bottom: calc(var(--orbit-nav-height, 78px) + var(--orbit-float-space, 84px) + var(--orbit-safe-bottom, 0px) + 24px);
 }
 
 body[data-orbit-mode="mobile-1pane"] :is(.folio-canvas, #verse-stream, .mushaf-leaf, .quran-text) {
-  scroll-margin-bottom: calc(var(--orbit-dock-height, 84px) + var(--orbit-safe-bottom, 0px) + 16px);
+  scroll-margin-bottom: calc(var(--orbit-nav-height, 78px) + var(--orbit-float-space, 84px) + var(--orbit-safe-bottom, 0px) + 20px);
 }
 
 body[data-orbit-mode="mobile-1pane"] .research-workspace .folio-canvas {
-  padding-bottom: calc(var(--orbit-dock-height, 84px) + var(--orbit-safe-bottom, 0px) + 16px);
+  padding-bottom: calc(var(--orbit-nav-height, 78px) + var(--orbit-float-space, 84px) + var(--orbit-safe-bottom, 0px) + 20px);
+}
+
+/* Modern 5-item Bottom Navigation Bar */
+.orbit-bottom {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 60;
+  min-height: calc(var(--orbit-nav-height, 78px) + var(--orbit-safe-bottom, 0px));
+  width: min(100%, 900px);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 3px;
+  padding: 7px 9px calc(7px + var(--orbit-safe-bottom, 0px));
+  background: var(--orbit-surface);
+  color: var(--orbit-ink);
+  border: 1px solid var(--orbit-rule);
+  border-block-start: 2px solid var(--orbit-gold);
+  border-radius: 22px 22px 0 0;
+  box-shadow: 0 -5px 22px rgba(0, 0, 0, 0.06);
+}
+
+.orbit-bottom-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 2px;
+  min-height: 56px;
+  border: 0;
+  background: transparent;
+  color: var(--orbit-ink);
+  border-radius: 15px;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.orbit-bottom-item span {
+  font-size: clamp(0.68rem, 2.5vw, 0.82rem);
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.orbit-bottom-item[aria-current="page"],
+.orbit-bottom-item.is-selected {
+  background: var(--orbit-primary);
+  color: var(--orbit-on-primary);
+}
+
+.orbit-bottom-item:focus-visible,
+.orbit-float-primary:focus-visible,
+.orbit-float-choice:focus-visible,
+.orbit-launcher-item:focus-visible,
+.orbit-launcher-close:focus-visible {
+  outline: 3px solid var(--orbit-focus);
+  outline-offset: 2px;
+}
+
+/* Floating Quick-Action Anchor above bottom navigation */
+.orbit-float {
+  position: fixed;
+  z-index: 55;
+  bottom: calc(var(--orbit-nav-height, 78px) + var(--orbit-safe-bottom, 0px) + 18px);
+  left: 50%;
+  transform: translateX(-50%);
+  inline-size: 58px;
+  block-size: 58px;
+  pointer-events: none;
+}
+
+.orbit-float-primary {
+  pointer-events: auto;
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--orbit-gold);
+  border-radius: 50%;
+  background: var(--orbit-primary);
+  color: var(--orbit-on-primary);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  cursor: pointer;
+}
+
+.orbit-float-choices {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.orbit-float-choice {
+  pointer-events: auto;
+  position: absolute;
+  width: 49px;
+  height: 49px;
+  display: grid;
+  place-items: center;
+  background: var(--orbit-surface);
+  color: var(--orbit-primary);
+  border: 1px solid var(--orbit-rule);
+  border-radius: 50%;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  cursor: pointer;
+}
+
+.orbit-float-choice--top { inset-inline-start: 4px; bottom: 72px; }
+.orbit-float-choice--start { inset-inline-start: -64px; bottom: 55px; }
+.orbit-float-choice--end { inset-inline-start: 72px; bottom: 55px; }
+
+/* Slide-over Launcher Drawer */
+.orbit-launcher-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  display: flex;
+  justify-content: flex-start;
+  background: rgba(12, 25, 22, 0.42);
+  overscroll-behavior: contain;
+}
+
+.orbit-launcher-layer[hidden] {
+  display: none;
+}
+
+.orbit-launcher-panel {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+  inline-size: min(21rem, calc(100vw - 2.5rem));
+  max-inline-size: 100%;
+  color: var(--orbit-ink);
+  background: var(--orbit-surface);
+  border-inline-end: 1px solid var(--orbit-rule);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.16);
+  padding-block: calc(var(--orbit-safe-top, 0px) + 1rem) calc(var(--orbit-safe-bottom, 0px) + 1rem);
+  padding-inline: 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.orbit-launcher-item {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  inline-size: 100%;
+  gap: 0.2rem;
+  min-block-size: 3.2rem;
+  padding: 0.65rem 1rem;
+  text-align: start;
+  border: 0;
+  border-radius: 0.75rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.orbit-launcher-item[aria-current="page"] {
+  background: var(--orbit-highlight);
+  font-weight: 700;
 }
 
 /* Keep Quran surfaces static and crisp during layout transitions */
@@ -54,9 +284,21 @@ body[data-orbit-mode="mobile-1pane"] .research-workspace .folio-canvas {
   transition: none !important;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .orbit-launcher-panel {
+    animation: orbit-launcher-arrive 180ms ease-out;
+  }
+  @keyframes orbit-launcher-arrive {
+    from { opacity: 0.45; }
+    to { opacity: 1; }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  body[data-orbit-mode] * {
+  body[data-orbit-mode] *,
+  .orbit-launcher-panel {
     scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
+    transition: none !important;
+    animation: none !important;
   }
 }

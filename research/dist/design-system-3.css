@@ -1,26 +1,44 @@
 /* ==========================================================================
-   Mansour Design System 3.0 (Visual Identity 6.0)
-   Restrained editorial typography, 6-theme semantic tokens, 3 density modes,
+   Mansour Design System 3.0 (Visual Identity 6.1.0)
+   Default Palette: Editorial Ivory (#faf7f2) x Deep Emerald (#0b3b34) x Antique Gold (#b69a61)
+   Includes 6 semantic themes, 3 density modes, Research Accordion integration,
    and strict static preservation for sacred Quranic surfaces.
    ========================================================================== */
 
 :root,
 html {
-  /* Semantic Color Tokens (harmonized with legacy --bg/--panel/--text/--ink/--accent/--gold/--line) */
-  --ds3-bg: var(--bg, #faf7f2);
-  --ds3-surface: var(--panel, #ffffff);
+  color-scheme: light;
+
+  /* Default Editorial Ivory x Deep Emerald x Antique Gold Palette
+     Overrides legacy research.css / refresh.css defaults when DS3 loads. */
+  --bg: #faf7f2;
+  --panel: #fffdf9;
+  --soft: #f2ece1;
+  --ink: #1a2b27;
+  --text: #1a2b27;
+  --muted: #58665f;
+  --accent: #0b3b34;
+  --gold: #b69a61;
+  --line: #ded6c7;
+  --quran: #111827;
+  --translation: #2d4a43;
+  --highlight: #ffefcd;
+
+  /* Semantic Color Tokens */
+  --ds3-bg: var(--bg);
+  --ds3-surface: var(--panel);
   --ds3-surface-elevated: #ffffff;
-  --ds3-surface-soft: var(--soft, #f2ece1);
-  --ds3-text: var(--text, var(--ink, #1a202c));
-  --ds3-ink: var(--ds3-text);
-  --ds3-muted: var(--muted, #5a6577);
-  --ds3-accent: var(--accent, #0b3b34);
+  --ds3-surface-soft: var(--soft);
+  --ds3-text: var(--ink);
+  --ds3-ink: var(--ink);
+  --ds3-muted: var(--muted);
+  --ds3-accent: var(--accent);
   --ds3-on-accent: #ffffff;
-  --ds3-gold: var(--gold, #c9a24d);
-  --ds3-line: var(--line, #e2d9c8);
-  --ds3-quran-ink: var(--quran, #111827);
-  --ds3-translation-ink: var(--translation, #2d4a43);
-  --ds3-highlight: var(--highlight, #ffefcd);
+  --ds3-gold: var(--gold);
+  --ds3-line: var(--line);
+  --ds3-quran-ink: var(--quran);
+  --ds3-translation-ink: var(--translation);
+  --ds3-highlight: var(--highlight);
 
   /* Typography */
   --ds3-font-ui: 'Vazirmatn', 'IRANSansWeb', Tahoma, system-ui, sans-serif;
@@ -53,57 +71,56 @@ html {
   --ds3-control-min-h: 44px;
 
   /* Radii & Elevation (quiet, no excessive glassmorphism) */
-  --ds3-radius-sm: 8px;
-  --ds3-radius-md: 12px;
+  --ds3-radius-sm: 9px;
+  --ds3-radius-md: 14px;
   --ds3-radius-lg: 18px;
   --ds3-radius-pill: 999px;
-  --ds3-shadow-sm: 0 1px 2px rgba(15, 23, 34, 0.05);
-  --ds3-shadow-md: 0 6px 18px rgba(15, 23, 34, 0.08);
-  --ds3-shadow-lg: 0 14px 34px rgba(15, 23, 34, 0.12);
+  --ds3-shadow-sm: 0 1px 2px rgba(26, 43, 39, 0.05);
+  --ds3-shadow-md: 0 6px 18px rgba(26, 43, 39, 0.08);
+  --ds3-shadow-lg: 0 14px 34px rgba(26, 43, 39, 0.12);
 
   /* Motion */
   --ds3-ease: cubic-bezier(0.22, 0.8, 0.22, 1);
-  --ds3-duration: 220ms;
+  --ds3-duration: 200ms;
 }
 
 /* --------------------------------------------------------------------------
    6 Semantic Themes (data-ds3-theme on :root / html)
-   Bridges both --ds3-* tokens and legacy tokens (--bg, --panel, --text, etc.)
    -------------------------------------------------------------------------- */
 
 :root[data-ds3-theme="ivory"],
 html[data-ds3-theme="ivory"] {
   color-scheme: light;
   --bg: #faf7f2;
-  --panel: #ffffff;
+  --panel: #fffdf9;
   --soft: #f2ece1;
-  --text: #1a202c;
-  --ink: #1a202c;
-  --muted: #5a6577;
+  --text: #1a2b27;
+  --ink: #1a2b27;
+  --muted: #58665f;
   --accent: #0b3b34;
-  --gold: #c9a24d;
-  --line: #e2d9c8;
+  --gold: #b69a61;
+  --line: #ded6c7;
   --quran: #111827;
   --translation: #2d4a43;
   --highlight: #ffefcd;
 
   --ds3-bg: #faf7f2;
-  --ds3-surface: #ffffff;
+  --ds3-surface: #fffdf9;
   --ds3-surface-elevated: #ffffff;
   --ds3-surface-soft: #f2ece1;
-  --ds3-text: #1a202c;
-  --ds3-ink: #1a202c;
-  --ds3-muted: #5a6577;
+  --ds3-text: #1a2b27;
+  --ds3-ink: #1a2b27;
+  --ds3-muted: #58665f;
   --ds3-accent: #0b3b34;
   --ds3-on-accent: #ffffff;
-  --ds3-gold: #c9a24d;
-  --ds3-line: #e2d9c8;
+  --ds3-gold: #b69a61;
+  --ds3-line: #ded6c7;
   --ds3-quran-ink: #111827;
   --ds3-translation-ink: #2d4a43;
   --ds3-highlight: #ffefcd;
-  --ds3-shadow-sm: 0 1px 2px rgba(26, 32, 44, 0.05);
-  --ds3-shadow-md: 0 6px 18px rgba(26, 32, 44, 0.08);
-  --ds3-shadow-lg: 0 14px 34px rgba(26, 32, 44, 0.12);
+  --ds3-shadow-sm: 0 1px 2px rgba(26, 43, 39, 0.05);
+  --ds3-shadow-md: 0 6px 18px rgba(26, 43, 39, 0.08);
+  --ds3-shadow-lg: 0 14px 34px rgba(26, 43, 39, 0.12);
 }
 
 :root[data-ds3-theme="emerald"],
@@ -282,6 +299,183 @@ html[data-ds3-theme="contrast"] {
 }
 
 /* --------------------------------------------------------------------------
+   Tangible Editorial Chrome & Surface Styling (6.1.0)
+   Higher specificity over legacy research.css / refresh.css defaults.
+   -------------------------------------------------------------------------- */
+
+html body {
+  background: var(--ds3-bg);
+  color: var(--ds3-text);
+  font-family: var(--ds3-font-ui);
+}
+
+html body .rail {
+  background: var(--ds3-surface);
+  border-inline-end: 1px solid var(--ds3-line);
+}
+
+html body .rail nav button.active {
+  background: var(--ds3-surface-soft);
+  color: var(--ds3-accent);
+  border-inline-start: 3px solid var(--ds3-gold);
+  border-radius: var(--ds3-radius-sm);
+  font-weight: 700;
+}
+
+html body .topbar {
+  padding-block-end: var(--ds3-space-4);
+  border-block-end: 1px solid var(--ds3-line);
+}
+
+html body :is(.quran-card, .research-card) {
+  background: var(--ds3-surface);
+  border: 1px solid var(--ds3-line);
+  border-radius: var(--ds3-radius-lg);
+  box-shadow: var(--ds3-shadow-sm);
+}
+
+html body :is(.source-card, .ref-card, .note-card) {
+  background: var(--ds3-surface);
+  border: 1px solid var(--ds3-line);
+  border-radius: var(--ds3-radius-md);
+  box-shadow: var(--ds3-shadow-sm);
+}
+
+html body .primary {
+  background: var(--ds3-accent);
+  color: var(--ds3-on-accent);
+  border-color: transparent;
+}
+
+html body :is(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--ds3-gold);
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   Research Accordion & Pill-Tabs Fusion (from mansour-accordion.css)
+   Scoped to .research-card, #research-body, .tabs, .excerpt, .ref-card.
+   -------------------------------------------------------------------------- */
+
+html body .research-card .tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds3-space-2);
+  padding: var(--ds3-space-3) var(--ds3-space-4);
+  background: var(--ds3-surface-soft);
+  border-block-end: 1px solid var(--ds3-line);
+  border-start-start-radius: var(--ds3-radius-lg);
+  border-start-end-radius: var(--ds3-radius-lg);
+}
+
+html body .research-card .tabs button {
+  min-height: 40px;
+  padding: 7px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--ds3-radius-pill);
+  background: transparent;
+  color: var(--ds3-muted);
+  font-weight: 600;
+  transition: background-color var(--ds3-duration) var(--ds3-ease),
+              color var(--ds3-duration) var(--ds3-ease),
+              border-color var(--ds3-duration) var(--ds3-ease);
+}
+
+html body .research-card .tabs button:hover:not(.active) {
+  background: var(--ds3-surface);
+  color: var(--ds3-text);
+  border-color: var(--ds3-line);
+}
+
+html body .research-card .tabs button.active {
+  background: var(--ds3-accent);
+  color: var(--ds3-on-accent);
+  border-color: var(--ds3-accent);
+  box-shadow: var(--ds3-shadow-sm);
+  font-weight: 700;
+}
+
+html body #research-body {
+  padding: var(--ds3-space-5);
+  display: grid;
+  gap: var(--ds3-space-4);
+}
+
+html body #research-body :is(.excerpt, .ref-card) {
+  background: var(--ds3-surface);
+  border: 1px solid var(--ds3-line);
+  border-radius: 15px;
+  padding: var(--ds3-space-4);
+  margin-bottom: 0;
+  display: grid;
+  gap: var(--ds3-space-3);
+}
+
+html body #research-body details {
+  background: var(--ds3-surface);
+  border: 1px solid var(--ds3-line);
+  border-radius: 15px;
+  padding: 0 var(--ds3-space-4);
+  overflow: clip;
+}
+
+html body #research-body details > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds3-space-3);
+  min-height: 48px;
+  padding-block: var(--ds3-space-3);
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--ds3-ink);
+  list-style: none;
+}
+
+html body #research-body details > summary::-webkit-details-marker {
+  display: none;
+}
+
+html body #research-body details > summary::after {
+  content: '▾';
+  font-size: 1rem;
+  color: var(--ds3-accent);
+  transition: transform var(--ds3-duration) var(--ds3-ease);
+}
+
+html body #research-body details[open] > summary {
+  border-block-end: 1px solid var(--ds3-line);
+  margin-block-end: var(--ds3-space-3);
+}
+
+html body #research-body details[open] > summary::after {
+  transform: rotate(180deg);
+}
+
+html body #research-body details[open] {
+  padding-block-end: var(--ds3-space-4);
+}
+
+/* 3px Antique Gold bar beside research quotes & excerpts */
+html body #research-body :is(.excerpt .source-text, blockquote, .mna-evidence-quote) {
+  padding: var(--ds3-space-3) var(--ds3-space-4);
+  border-inline-start: 3px solid var(--ds3-gold);
+  background: var(--ds3-surface-soft);
+  border-radius: var(--ds3-radius-sm);
+  line-height: 2.05;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+html body #research-body .citation {
+  border-block-start: 1px solid var(--ds3-line);
+  padding-block-start: var(--ds3-space-2);
+  margin-block-start: var(--ds3-space-1);
+  color: var(--ds3-muted);
+  font-size: var(--ds3-text-xs);
+}
+
+/* --------------------------------------------------------------------------
    3 Density Modes (data-density on :root / html)
    -------------------------------------------------------------------------- */
 
@@ -331,27 +525,6 @@ html[data-density="focus"] {
 
 :root[data-density="focus"] :is(.search-box, .eyebrow, .footnote) {
   opacity: 0.85;
-}
-
-/* --------------------------------------------------------------------------
-   Shared Surface & Focus Primitives (Design System 3.0)
-   -------------------------------------------------------------------------- */
-
-:root[data-ds3-theme] body {
-  background: var(--ds3-bg);
-  color: var(--ds3-text);
-  font-family: var(--ds3-font-ui);
-}
-
-:root[data-ds3-theme] .primary {
-  background: var(--ds3-accent);
-  color: var(--ds3-on-accent);
-  border-color: transparent;
-}
-
-:root[data-ds3-theme] :is(button, a, input, select, textarea):focus-visible {
-  outline: 2px solid var(--ds3-gold);
-  outline-offset: 2px;
 }
 
 /* --------------------------------------------------------------------------

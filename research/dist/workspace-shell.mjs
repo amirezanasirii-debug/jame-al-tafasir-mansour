@@ -1,7 +1,7 @@
 /* Unified 3-Zone Workspace Architecture (V5.1) */
 export const SHELL_DESTINATIONS = [
-  {id: 'reader-mushaf', label: 'تلاوت مصحف'},
-  {id: 'reader-qa', label: 'پرسش و پاسخ تفسیر'},
+  {id: 'reader-mushaf', label: 'مطالعهٔ مصحف'},
+  {id: 'reader-qa', label: 'پرسش و پاسخ هوشمند'},
   {id: 'library-search', label: 'جست‌وجوی کتاب‌ها'},
   {id: 'notebook', label: 'دفتر فیش'}
 ];
@@ -67,43 +67,6 @@ export function setupWorkspaceShell({view, onOpenMushaf, onOpenQA, onOpenSearch,
   ribbon.append(spacer, zenBtn);
   topbar.after(ribbon);
   document.body.append(zenExit);
-
-  // Floating Mini-Audio & Active Ayah Dock
-  const audio = document.getElementById('audio');
-  const loc = document.getElementById('location');
-  if (audio) {
-    const dock = document.createElement('div');
-    dock.id = 'mns-mini-dock';
-    dock.className = 'mns-mini-dock';
-    dock.setAttribute('role', 'region');
-    dock.setAttribute('aria-label', 'پخش سریع تلاوت');
-
-    const playBtn = document.createElement('button');
-    playBtn.type = 'button';
-    playBtn.textContent = '▶ تلاوت';
-    playBtn.onclick = () => {
-      if (audio.paused) audio.play().catch(() => {});
-      else audio.pause();
-    };
-    audio.addEventListener('play', () => { playBtn.textContent = '❚❚ توقف'; });
-    audio.addEventListener('pause', () => { playBtn.textContent = '▶ تلاوت'; });
-
-    const locText = document.createElement('span');
-    locText.className = 'mns-mini-loc';
-    locText.textContent = loc?.textContent || 'قرآن کریم';
-
-    const jumpBtn = document.createElement('button');
-    jumpBtn.type = 'button';
-    jumpBtn.textContent = 'آیهٔ جاری';
-    jumpBtn.onclick = () => view('reader');
-
-    document.addEventListener('mansour-verse', () => {
-      if (loc?.textContent) locText.textContent = loc.textContent;
-    });
-
-    dock.append(playBtn, locText, jumpBtn);
-    document.body.append(dock);
-  }
 
   return {ribbon, setZen};
 }
