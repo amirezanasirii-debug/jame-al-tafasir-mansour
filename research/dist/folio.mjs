@@ -62,12 +62,22 @@ export function setupFolio({content,load,plain,selected,go,view,notebook,prefere
   action(sizing,msg("folio.reset"),()=>{width.value=34;size();width.onchange()});
   const dossier=node('header',undefined,'surah-dossier'),surahNumber=node('span',undefined,'surah-no'),surahTitle=node('h2'),surahMeta=node('p');
   const summary=node('div');summary.append(surahTitle,surahMeta);dossier.append(surahNumber,summary);canvas.prepend(dossier);
-  const ribbon=single.querySelector('.audio-box');ribbon.classList.add('sound-ribbon');canvas.append(ribbon);
+  const ribbon=single.querySelector('.audio-box');ribbon.classList.add('sound-ribbon');ribbon.tabIndex=0;canvas.append(ribbon);
   const audio=byId('audio'),audioTools=node('details');audioTools.append(node('summary',msg("folio.recitation_settings")));ribbon.append(audioTools);
-  const rate=node('select'),speed=node('label',msg("folio.playback_speed"));for(const v of [.75,1,1.25,1.5,2])rate.append(uiOption(v.toLocaleString('fa-IR')+'×', v));
+  const rate=node('select'),speed=node('label',msg("folio.playback_speed"));uiAttr(rate,'aria-label',msg("folio.playback_speed"));for(const v of [.75,1,1.25,1.5])rate.append(uiOption(joinText(localizedNumber(v),'×'), v));
   speed.append(rate);audioTools.append(speed);rate.value=p.audioRate||1;audio.playbackRate=Number(rate.value)||1;
   rate.onchange=()=>{audio.playbackRate=+rate.value;p.audioRate=+rate.value;remember()};audio.addEventListener('loadedmetadata',()=>{audio.playbackRate=Number(rate.value)||1});
-  for(const [caption,delta] of [['۱۰ ثانیه عقب',-10],['۱۰ ثانیه جلو',10]]){const b=action(audioTools,authoredLabel(caption),()=>{if(Number.isFinite(audio.duration))audio.currentTime=Math.min(audio.duration,Math.max(0,audio.currentTime+delta))});b.disabled=!audio.readyState;audio.addEventListener('loadedmetadata',()=>b.disabled=false);audio.addEventListener('emptied',()=>b.disabled=true)}
+  const repeat=node('select'),repeatLabel=node('label',msg("audio.repeat_mode"));uiAttr(repeat,'aria-label',msg("audio.repeat_mode"));
+  for(const [val,key] of [['none','audio.repeat_none'],['surah','audio.repeat_surah'],['next','audio.repeat_next']])repeat.append(uiOption(msg(key),val));
+  repeatLabel.append(repeat);const repeatStatus=node('span',undefined,'audio-repeat-status');repeatStatus.setAttribute('role','status');repeatStatus.setAttribute('aria-live','polite');
+  audioTools.append(repeatLabel,repeatStatus);
+  const applyRepeatMode=mode=>{const m=['none','surah','next'].includes(mode)?mode:'none';audio.loop=m==='surah';uiText(repeatStatus,msg('audio.repeat_status_'+m));};
+  repeat.value=['none','surah','next'].includes(p.audioRepeat)?p.audioRepeat:'none';applyRepeatMode(repeat.value);
+  repeat.onchange=()=>{p.audioRepeat=repeat.value;remember();applyRepeatMode(repeat.value)};
+  audio.addEventListener('ended',()=>{if((p.audioRepeat||'none')==='next'){const cur=selected();if(cur&&cur.surah_id<114){go(cur.surah_id+1,1);audio.play().catch(()=>{})}}});
+  const seekAudio=delta=>{if(Number.isFinite(audio.duration))audio.currentTime=Math.min(audio.duration,Math.max(0,audio.currentTime+delta))};
+  for(const [key,delta] of [['audio.seek_backward_10',-10],['audio.seek_forward_10',10]]){const b=action(audioTools,msg(key),()=>seekAudio(delta));uiAttr(b,'aria-label',msg(key));b.disabled=!audio.readyState;audio.addEventListener('loadedmetadata',()=>b.disabled=false);audio.addEventListener('emptied',()=>b.disabled=true)}
+  ribbon.addEventListener('keydown',e=>{const tag=e.target?.tagName;if(tag==='SELECT'||tag==='INPUT'||tag==='BUTTON')return;if(e.code==='Space'||e.key===' '){e.preventDefault();if(audio.paused)audio.play().catch(()=>{});else audio.pause();return}if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const rtl=document.documentElement.dir!=='ltr';const delta=e.key==='ArrowLeft'?(rtl?10:-10):(rtl?-10:10);if(Number.isFinite(audio.duration)){e.preventDefault();seekAudio(delta)}}});
   const sleep=node('select'),sleepLabel=node('label',msg("folio.sleep_timer"));for(const m of [0,10,20,30])sleep.append(uiOption((m ? joinText(localizedNumber(m), " ", msg("folio.minutes")) : msg("folio.off")), m));sleepLabel.append(sleep);audioTools.append(sleepLabel);
   let sleepTimer;sleep.onchange=()=>{clearTimeout(sleepTimer);if(+sleep.value)sleepTimer=setTimeout(()=>{audio.pause();sleep.value='0'},Number(sleep.value)*60000)};
   audio.addEventListener('error',()=>{toast(msg("folio.recitation_unavailable_the_verse_text_remains_available"))});

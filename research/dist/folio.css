@@ -29,7 +29,7 @@
 .surah-dossier h2,.surah-dossier p{margin:0}.surah-dossier p{color:var(--muted)}
 .surah-no{font:clamp(32px,4vw,62px)/1.5 'Amiri',serif;color:var(--accent)}
 .living-folio .research-card{border-inline-start:1px solid var(--folio-edge);position:sticky;top:104px;max-height:calc(100dvh - 192px);overflow:auto;padding:12px}
-.sound-ribbon{border-inline-start:2px solid var(--folio-metal);padding:9px;flex-wrap:wrap}.sound-ribbon audio{max-width:100%}
+.sound-ribbon{border-inline-start:2px solid var(--folio-metal);padding:9px;flex-wrap:wrap}.sound-ribbon audio{max-width:100%}.sound-ribbon:focus-visible{outline:2px solid var(--gold);outline-offset:2px}.audio-repeat-status{font-size:12px;color:var(--muted)}
 .dock-size summary{font-size:13px}.dock-size input{width:100%}.capture-source{font-weight:700;margin-block-end:10px}
 .folio-draft textarea{width:100%}
 .living-folio.focus-reading .study-grid{display:block}.living-folio.focus-reading :is(.folio-spine,.research-card,.folio-canvas .quran-card){display:none}.living-folio.focus-reading .folio-canvas{max-width:960px;margin:auto}

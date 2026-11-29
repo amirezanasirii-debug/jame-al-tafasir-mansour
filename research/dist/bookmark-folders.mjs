@@ -1,4 +1,4 @@
-import {joinText, msg, uiAttr, uiOption, uiText} from './i18n.mjs';
+import {joinText, localizedNumber, msg, uiAttr, uiOption, uiText} from './i18n.mjs';
 export function bookmarkRows(model,folders={}){
  const active=new Set(model.bookmarks),rows=(model.bookmarkRows||[]).filter(r=>active.has(r.ayah));
  const covered=new Set(rows.map(r=>r.ayah));
@@ -34,6 +34,10 @@ export function renderBookmarkPanel({model,folders,commit,content,go,label,toast
  const rows=bookmarkRows(model,folders),before=chooser.value;
  chooser.replaceChildren(uiOption(msg("bookmark-folders.all_bookmarks"), ''),...Array.from(new Set(rows.map(r=>r.folder)),n=>uiOption(n, n)));
  chooser.value=before;chooser.onchange=refresh;list.replaceChildren();
+ const filteredRows=rows.filter(r=>!chooser.value||r.folder===chooser.value);
+ let countEl=document.getElementById('bookmark-count');
+ if(!countEl&&chooser?.parentElement){countEl=document.createElement('span');countEl.id='bookmark-count';countEl.className='pill';chooser.parentElement.after(countEl);}
+ if(countEl)uiText(countEl, msg('bookmark-folders.count', localizedNumber(filteredRows.length)));
  if(!rows.length){uiText(list, msg("bookmark-folders.no_verses_bookmarked_yet"));return}
  const selected=new Set(),controls=document.createElement('form');controls.className='batch-marks';
  const dest=document.createElement('input');uiAttr(dest, "placeholder", msg("bookmark-folders.destination_folder"));uiAttr(dest, 'aria-label', msg("bookmark-folders.destination_folder"));dest.maxLength=60;controls.append(dest);
@@ -42,7 +46,7 @@ export function renderBookmarkPanel({model,folders,commit,content,go,label,toast
  const move=button(msg("bookmark-folders.move"),()=>commitBatch('move')),copy=button(msg("bookmark-folders.copy"),()=>commitBatch('copy'));
  button(msg("bookmark-folders.undo_last_operation"),()=>{try{if(commit(undoBatch(model)))refresh()}catch(e){toast(e.message)}}).disabled=!model.lastBatch;
  move.disabled=copy.disabled=true;controls.onsubmit=e=>e.preventDefault();list.append(controls);
- for(const row of rows.filter(r=>!chooser.value||r.folder===chooser.value)){
+ for(const row of filteredRows){
    const wrap=document.createElement('div'),check=document.createElement('input'),open=document.createElement('button');
    check.type='checkbox';const a=content.ayahs[row.ayah-1];uiAttr(check, 'aria-label', joinText(msg("bookmark-folders.select"), " ", label(a), " ", msg("bookmark-folders.in"), " ", row.folder));
    check.onchange=()=>{if(check.checked)selected.add(row.id);else selected.delete(row.id);move.disabled=copy.disabled=!selected.size};

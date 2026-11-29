@@ -84,7 +84,7 @@ html[dir] body.android-adaptive main {
 .android-adaptive .research-workspace .sheet-grip { display:none; }
 .android-adaptive .research-workspace .folio-spine.spine-open { position:static; max-height:none; }
 .android-adaptive :is(.quran-text,.stream-arabic,.home-verse) { letter-spacing:0; font-synthesis:none; }
-.android-adaptive .adaptive-action:focus-visible { outline:3px solid var(--text); outline-offset:-3px; }
+.android-adaptive .adaptive-action:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 /* The proportions belong to the physical leaf. Control sizes belong to the app chrome. */
 .android-adaptive .mushaf-formats,.android-adaptive .mushaf-pages { align-items:center; justify-content:center; gap:4px; flex-wrap:wrap; }
 .android-adaptive .mushaf-formats { display:flex; padding:3px; margin:8px auto; width:fit-content; background:var(--soft); border-radius:12px; }

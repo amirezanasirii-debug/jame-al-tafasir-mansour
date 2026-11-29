@@ -90,3 +90,10 @@ body[data-theme=midnight] .primary,body[data-theme=amoled] .primary{color:#08181
 @media(max-width:640px){.verse-dialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:20px 20px 0 0;padding:18px}.study-nav button,.reading-controls button{min-height:44px}#fts-panel label{width:100%}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:0s!important;animation-duration:0s!important}}
 @media print{.study-nav,.topbar,.reading-controls{display:none!important}}
+.khatm-tracker{background:var(--panel);border:1px solid var(--line);display:grid;gap:10px}
+.khatm-tracker h3{margin:0;color:var(--accent)}
+.khatm-summary,.khatm-today,.khatm-live{margin:0;font-size:.9rem;color:var(--muted)}
+.khatm-progress-track{width:100%;height:10px;border-radius:999px;background:var(--soft);border:1px solid var(--line);overflow:hidden}
+.khatm-progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--gold));border-radius:999px;transition:width 240ms var(--mns-ease)}
+.khatm-actions{display:flex;flex-wrap:wrap;gap:8px}
+.khatm-actions button{min-height:44px}
