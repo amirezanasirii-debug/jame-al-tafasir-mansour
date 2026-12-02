@@ -15,7 +15,7 @@ parser.add_argument('--output', required=True, type=Path)
 args = parser.parse_args()
 source = Path(__file__).resolve().parents[1]
 runtime, output = args.runtime.resolve(), args.output.resolve()
-archive = output.with_suffix('.zip')
+archive = Path(str(output)+'.zip')
 if output.exists() or archive.exists():
     raise SystemExit('Choose a new output path; existing files will not be overwritten.')
 if output.is_relative_to(runtime) or output.is_relative_to(source):
@@ -34,6 +34,7 @@ app.mkdir(parents=True, exist_ok=True)
 for folder in ['dist', 'desktop']:
     shutil.copytree(source/folder, app/folder)
 shutil.copy2(source/'package.json', app/'package.json')
+shutil.copy2(source/'PORTABLE_README_FA.md', output/'README-fa.md')
 with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=6) as z:
     for file in output.rglob('*'):
         if file.is_file():
