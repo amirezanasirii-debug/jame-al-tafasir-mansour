@@ -181,6 +181,8 @@ export function setupOrbitNavigation(options = {}) {
   syncDestination();
 
   let currentMode = null;
+  let lastTheme = document.documentElement.dataset.theme || document.body.dataset.theme || '';
+  let lastDensity = document.documentElement.dataset.density || document.body.dataset.density || '';
   let rafId = 0;
 
   const readCurrentAnchor = () => {
@@ -192,22 +194,29 @@ export function setupOrbitNavigation(options = {}) {
     return createVerseAnchor(selected);
   };
 
-  const applyAndPreserve = () => {
-    const anchor = readCurrentAnchor();
+  const applyAndPreserve = (forceAnchor = false) => {
     const isAndroid = document.body.classList.contains('android-adaptive');
     const nextMode = resolveOrbitMode(window.innerWidth, { androidAdaptive: isAndroid });
+    const nextTheme = document.documentElement.dataset.theme || document.body.dataset.theme || '';
+    const nextDensity = document.documentElement.dataset.density || document.body.dataset.density || '';
+    const modeChanged = nextMode !== currentMode;
+    const appearanceChanged = nextTheme !== lastTheme || nextDensity !== lastDensity;
 
     if (bottomBar) {
       bottomBar.hidden = nextMode !== 'mobile-1pane';
     }
 
-    if (nextMode !== currentMode) {
+    if (modeChanged) {
       currentMode = nextMode;
       document.body.dataset.orbitMode = nextMode;
       options.onModeChange?.(nextMode);
     }
+    lastTheme = nextTheme;
+    lastDensity = nextDensity;
 
-    if (anchor && !document.getElementById('reader')?.hidden) {
+    if ((forceAnchor || modeChanged || appearanceChanged) && !document.getElementById('reader')?.hidden) {
+      const anchor=readCurrentAnchor();
+      if(!anchor)return;
       const container = document.getElementById('reader') || document.body;
       const result = preserveVerseAnchor(container, anchor);
       options.onAnchorRestore?.(result);
@@ -218,12 +227,13 @@ export function setupOrbitNavigation(options = {}) {
     if (rafId) cancelAnimationFrame(rafId);
     rafId = requestAnimationFrame(() => {
       rafId = 0;
-      applyAndPreserve();
+      applyAndPreserve(false);
     });
   };
 
-  applyAndPreserve();
-  window.addEventListener('resize', scheduleSync, { passive: true });
+  applyAndPreserve(false);
+  const onResize=()=>applyAndPreserve(true);
+  window.addEventListener('resize', onResize, { passive: true });
 
   const observer = typeof MutationObserver !== 'undefined'
     ? new MutationObserver(scheduleSync)
@@ -232,11 +242,11 @@ export function setupOrbitNavigation(options = {}) {
   if (observer) {
     observer.observe(document.body, {
       attributes: true,
-      attributeFilter: ['class', 'data-theme', 'data-density', 'style']
+      attributeFilter: ['data-theme', 'data-density']
     });
     observer.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ['data-theme', 'data-density', 'lang', 'dir', 'style']
+      attributeFilter: ['data-theme', 'data-density', 'lang', 'dir']
     });
   }
 
@@ -245,7 +255,7 @@ export function setupOrbitNavigation(options = {}) {
     refresh: applyAndPreserve,
     destroy: () => {
       if (rafId) cancelAnimationFrame(rafId);
-      window.removeEventListener('resize', scheduleSync);
+      window.removeEventListener('resize', onResize);
       observer?.disconnect();
       document.removeEventListener('mansour-view',syncDestination);
       document.removeEventListener('mansour-route',syncDestination);

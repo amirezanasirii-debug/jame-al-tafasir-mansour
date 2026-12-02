@@ -40,6 +40,7 @@ module.exports=async(win,app,out)=>{
     }
     assert.equal(await run("document.querySelectorAll('.adaptive-nav').length"),1);
     assert.equal(await run("document.querySelector('.adaptive-nav')===document.querySelector('#orbit-bottom-nav')"),true);
+    assert.ok(await run("document.querySelector('#orbit-bottom-nav').getBoundingClientRect().height>40"));
     await shot('android-home');checks.push('All five Android routes work with one shared bottom navigation');
     await click('[data-orbit-dest=mushaf]');
     await run("const page=document.querySelector('.mushaf-pages select');page.value='604';page.dispatchEvent(new Event('change'));true");

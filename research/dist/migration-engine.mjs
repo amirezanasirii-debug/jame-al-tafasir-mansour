@@ -30,7 +30,7 @@ export function createMigrationBackup(storage = globalThis.localStorage) {
 
   const backup = {
     format: BACKUP_V6_KEY,
-    version: '6.1.1',
+    version: '6.2.3',
     raw,
     createdAt: new Date().toISOString(),
     data: {

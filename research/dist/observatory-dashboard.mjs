@@ -111,7 +111,14 @@ export function setupObservatoryDashboard({host, selected, tafsir, go, view, onO
   const historyWrap = document.createElement('section');
   historyWrap.className = 'obs-history';
 
-  root.append(commandStrip, sessionCard, quickBar, historyWrap);
+  const isAndroidAdaptive = document.body.classList.contains('android-adaptive')
+    && Boolean(document.querySelector('.adaptive-cover'));
+
+  if (isAndroidAdaptive) {
+    root.append(commandStrip, quickBar, historyWrap);
+  } else {
+    root.append(commandStrip, sessionCard, quickBar, historyWrap);
+  }
   target.append(root);
 
   const makeBtn = (parent, label, cls, onClick) => {
