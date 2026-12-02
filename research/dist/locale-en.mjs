@@ -1,4 +1,18 @@
 export default {
+  "recovery.personalBlocked": "Stored verse notes could not be read. Changes are disabled to protect the original. Download the raw recovery file.",
+  "recovery.rawBackup": "Download raw recovery file",
+
+  "orbit.navigation": "Reading and research navigation",
+  "orbit.home": "Home",
+  "orbit.study": "Study",
+  "orbit.mushaf": "Mushaf",
+  "orbit.search": "Search",
+  "orbit.notebook": "Notebook",
+  "orbit.qa": "Tafsir questions",
+  "orbit.zen": "Focus reading",
+  "orbit.zenExit": "Exit focus reading",
+  "orbit.ribbon": "Reading and research commands",
+
   "fusion.findCommand": "Find a tool",
   "fusion.noCommands": "No matching tools.",
   "fusion.sources": "Choose a commentary",

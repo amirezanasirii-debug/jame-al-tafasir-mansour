@@ -1,9 +1,10 @@
+import {createPersonalStore} from './personal-store.mjs';
 import {groupLibrary, prepareEvidence, sourceCards} from './research-fusion.mjs';
 import {setupMotionPolish} from './motion-polish.mjs';
 import {renderTafsirQA} from './tafsir-qa.mjs';
 import {setupWorkspaceShell} from './workspace-shell.mjs';
 import {setupObservatoryDashboard} from './observatory-dashboard.mjs';
-import {setupSearchEngine6} from './search-engine-6.mjs';
+import {setupSearchEngine6,parseSearchQuery6,matchesSearchQuery6} from './search-engine-6.mjs';
 import {createMigrationBackup} from './migration-engine.mjs';
 import {setupOrbitNavigation} from './orbit-navigation.mjs';
 import {installLanguageControls, authoredLabel, joinText, localizedNumber, msg, uiAttr, uiMarkup, uiText} from './i18n.mjs';
@@ -28,7 +29,8 @@ let preferences={surah:1,verse:1,dark:false,font:19,spacing:2.15,layout:'side'};
 let notebook, returningReader = false;
 let startupWarning='',readingPane,bookReader,wordReader,grammarReader,fullManifest,packManager;
 try{migrateLegacy(localStorage,plain)}catch{startupWarning='همهٔ داده‌های قدیمی وارد نشدند. نسخهٔ اصلی آن‌ها روی این دستگاه محفوظ است.'}
-try{const raw=localStorage.getItem(KEY);if(raw)personal=validateBackup(JSON.parse(raw));const p=JSON.parse(localStorage.getItem(KEY+'-prefs')||'{}');preferences={...preferences,...p};returningReader=Boolean(p.surah);}catch{startupWarning='ذخیرهٔ قبلی قابل خواندن نیست. پیش از ذخیرهٔ جدید، فایل پشتیبان خود را بررسی کنید.';}
+const personalStore=createPersonalStore(localStorage);personal=personalStore.model;
+try{const p=JSON.parse(localStorage.getItem(KEY+'-prefs')||'{}');preferences={...preferences,...p};returningReader=Boolean(p?.surah);}catch{startupWarning='ذخیرهٔ قبلی قابل خواندن نیست. پیش از ذخیرهٔ جدید، فایل پشتیبان خود را بررسی کنید.';}
 let content,catalog,noorManifest,offlineManifest,selected,tab='tafsir',activeView='reader',renderTicket=0,libraryLimit=36,bookMatches=[],mizanCatalog,mizanRows=[],mizanTicket=0;
 const cache=new Map(),drafts=new Map();
 const titles={home:'خانهٔ منصور',notebook:'دفتر منصور',community:'همراهی با منصور',packs:'بسته‌های کتابخانهٔ آفلاین',book:'کتاب‌خوان منصور',words:'واژه‌ها، ریشه‌ها و کاربردها',reader:'مطالعه، در کنار پژوهش',library:'کتابخانهٔ پژوهشی منصور',mizan:'کتاب‌خوان المیزان',notes:'دفتر پژوهش',settings:'تنظیمات نمایش',sources:'منابع و پوشش محتوا'};
@@ -36,8 +38,22 @@ function toast(message){uiText($('toast'), authoredLabel(message));$('toast').hi
 function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)uiText(e, text);if(cls)e.className=cls;return e;}
 function plain(value){const parsed=new DOMParser().parseFromString(String(value??''),'text/html');parsed.querySelectorAll('script,style').forEach(e=>e.remove());parsed.querySelectorAll('br').forEach(e=>e.replaceWith('\n'));return parsed.body.textContent||'';}
 function remember(){try{localStorage.setItem(KEY+'-prefs',JSON.stringify(preferences));}catch{toast(msg("research.settings_could_not_be_saved_check_available"));}}
-let committedPersonal=localStorage.getItem(KEY);
-function persist(next){try{const previous=localStorage.getItem(KEY);if(previous!==committedPersonal){const refreshed=previous?validateBackup(JSON.parse(previous)):{format:KEY,notes:[],bookmarks:[]};personal=refreshed;committedPersonal=previous;renderNotes();toast(msg("research.data_changed_in_another_window_please_select"));return false}const bytes=JSON.stringify(next);localStorage.setItem(KEY,bytes);committedPersonal=bytes;personal=next;return true;}catch{toast(msg("research.save_failed_back_up_your_notes_and"));return false;}}
+function showPersonalRecovery(){
+  if(!personalStore.blocked||$('personal-recovery'))return;
+  const box=el('aside',undefined,'empty');box.id='personal-recovery';box.setAttribute('role','alert');
+  box.append(el('p',msg('recovery.personalBlocked')));
+  const button=el('button',msg('recovery.rawBackup'));button.type='button';button.disabled=personalStore.raw===null;
+  button.onclick=()=>download('mansour-research-recovery.txt',personalStore.raw,'text/plain;charset=utf-8');
+  box.append(button);document.querySelector('main').prepend(box);
+}
+function persist(next){
+  const result=personalStore.commit(next);personal=personalStore.model;
+  if(result.status==='saved')return true;
+  if(result.status==='blocked'){showPersonalRecovery();toast(msg('recovery.personalBlocked'));}
+  else if(result.status==='conflict'){renderNotes();toast(msg('research.data_changed_in_another_window_please_select'));}
+  else toast(msg('research.save_failed_back_up_your_notes_and'));
+  return false;
+}
 async function data(url,optional=false){if(!cache.has(url)&&cache.size>=40)cache.delete(cache.keys().next().value);if(!cache.has(url))cache.set(url,fetch(url).then(r=>{if(!r.ok)throw Error(`فایل در دسترس نیست: ${url}`);return r.json();}).catch(e=>{cache.delete(url);throw e}));try{return await cache.get(url);}catch(e){if(optional)return null;throw e;}}
 function option(value,text){const o=el('option',text);o.value=value;return o;}
 function currentLabel(a=selected){return `${content.surahs.find(s=>s.id===a.surah_id)?.name_ar}، آیهٔ ${fa(a.number)}`;}
@@ -62,7 +78,7 @@ function renderLibrary(){const query=$('library-search').value;bookMatches=catal
 function renderNotes(){const query=$('notes-search').value;renderBookmarkPanel({model:personal,folders:preferences.bookmarkFolders,commit:persist,content,go:a=>{setSurah(a.surah_id,a.number);setView('reader')},label:currentLabel,toast,refresh:renderNotes});$('notes-list').replaceChildren();const notes=personal.notes.filter(n=>matches(n.text,query));for(const note of notes){const a=content.ayahs.find(a=>a.id===note.ayahId);if(!a)continue;const card=el('article',undefined,'note-card'),actions=el('div',undefined,'note-actions'),go=el('button',msg("research.return_to_verse")),del=el('button',msg("research.delete"));go.onclick=()=>{setSurah(a.surah_id,a.number);setView('reader')};del.onclick=()=>{if(confirm(msg("research.delete_this_note"))&&persist({...personal,notes:personal.notes.filter(n=>n.id!==note.id)})){drafts.delete(note.ayahId);renderNotes();}};actions.append(go,del);card.append(el('h3',currentLabel(a)),el('p',note.text),actions);$('notes-list').append(card);}if(!notes.length)$('notes-list').append(empty('یادداشتی برای نمایش وجود ندارد.'));}
 function renderSources(){const root=$('sources-list');root.replaceChildren();const overview=el('article',undefined,'source-card');overview.append(el('h3',msg("research.collection_contents")),el('p',msg("research.quran_0_surahs_and_1_verses_catalogue", localizedNumber(content.surahs.length), localizedNumber(content.ayahs.length), localizedNumber(catalog.length), localizedNumber(noorManifest.referenceCount))),el('p',msg("research.source_origins_and_usage_terms_are_listed")),el('p',(fullManifest ? msg("research.full_text_0_collections_1_volumes_2", localizedNumber(fullManifest.counts.books), localizedNumber(fullManifest.counts.volumes), localizedNumber(fullManifest.counts.pages)) : msg("research.full_text_catalogue_unavailable"))),el('p',msg("research.lexical_and_grammatical_data_cover_6_236")));root.append(overview);for(const s of content.sources){const card=el('article',undefined,'source-card');card.append(el('h3',(s.title || s.id)),el('p',(s.license_name || msg("research.licence_unspecified_in_source_data"))),el('p',(s.url || '')));const details=el('details');details.append(el('summary',msg("research.recorded_licence_text")),el('p',(s.license_text || msg("research.no_text_recorded_in_the_input_pack"))));card.append(details);root.append(card);}const assets=el('article',undefined,'source-card');assets.append(el('h3',msg("research.fonts_audio_and_other_content")),el('p',msg("research.bundled_fonts_retain_their_licence_notices_audio")));root.append(assets);}
 let searchTicket=0;
-async function search(){const query=$('search').value.trim();if(!query){$('search-results').hidden=true;return;}const ticket=++searchTicket,result=$('search-results');result.hidden=false;result.replaceChildren(el('p',msg("research.searching")));await new Promise(r=>setTimeout(r,0));const books=content.books.map(b=>({book:b,entries:new Map(b.entries.map(e=>[e.ayah_id,e]))}));const hits=[];for(const a of content.ayahs){const fields=[{name:'قرآن',text:a.text_original},...books.map(b=>({name:b.book.title,text:b.entries.get(a.id)?.text||''}))];const hit=fields.find(f=>matches(f.text,query));if(hit)hits.push({ayah:a,hit});}if(ticket!==searchTicket)return;result.replaceChildren(el('p',msg("research.0_results_in_the_quran_rawwad_and", localizedNumber(hits.length)),'footnote'));const close=el('button',msg("research.close_results"));close.onclick=()=>result.hidden=true;result.append(close);for(const {ayah:a,hit}of hits.slice(0,100)){const b=el('button',undefined,'search-item');b.append(el('small',`${currentLabel(a)} · ${hit.name}`),el('p',(hit.text.length>280 ? hit.text.slice(0,280)+'…' : hit.text)));b.onclick=()=>{setSurah(a.surah_id,a.number);result.hidden=true;};result.append(b);}if(!hits.length)result.append(empty('نتیجه‌ای پیدا نشد.'));}
+async function search(){const query=$('search').value.trim(),ticket=++searchTicket,parsed=parseSearchQuery6(query);if(!query){$('search-results').hidden=true;return;}const result=$('search-results');result.hidden=false;result.replaceChildren(el('p',msg("research.searching")));await new Promise(r=>setTimeout(r,0));const books=content.books.map(b=>({book:b,entries:new Map(b.entries.map(e=>[e.ayah_id,e]))}));const hits=[];for(const a of content.ayahs){const fields=[{name:'قرآن',text:a.text_original},...books.map(b=>({name:b.book.title,text:b.entries.get(a.id)?.text||''}))];const hit=fields.find(f=>matchesSearchQuery6(f.text,parsed));if(hit)hits.push({ayah:a,hit});}if(ticket!==searchTicket)return;result.replaceChildren(el('p',msg("research.0_results_in_the_quran_rawwad_and", localizedNumber(hits.length)),'footnote'));const close=el('button',msg("research.close_results"));close.onclick=()=>result.hidden=true;result.append(close);for(const {ayah:a,hit}of hits.slice(0,100)){const b=el('button',undefined,'search-item');b.append(el('small',`${currentLabel(a)} · ${hit.name}`),el('p',(hit.text.length>280 ? hit.text.slice(0,280)+'…' : hit.text)));b.onclick=()=>{setSurah(a.surah_id,a.number);result.hidden=true;};result.append(b);}if(!hits.length)result.append(empty('نتیجه‌ای پیدا نشد.'));}
 async function loadMizan(){mizanCatalog=await data('almizan/catalog.json');$('mizan-volume').replaceChildren(...mizanCatalog.volumes.map(v=>option(v.volume,msg("research.volume_0", localizedNumber(v.volume)))));await loadMizanVolume();}
 async function loadMizanVolume(){const ticket=++mizanTicket,volume=Number($('mizan-volume').value);uiText($('mizan-text'), msg("book-reader.loading_volume"));const rows=await data(`almizan/${volume}.json`);if(ticket!==mizanTicket)return;mizanRows=rows;const pages=[...new Set(rows.map(r=>r.pdfPage))].sort((a,b)=>a-b);$('mizan-page').replaceChildren(...pages.map(p=>option(p,localizedNumber(p))));renderMizanPage();}
 function renderMizanPage(){const page=Number($('mizan-page').value);uiText($('mizan-text'), mizanRows.filter(r=>r.pdfPage===page).map(r=>plain(r.text)).join('\n\n'));$('mizan-prev').disabled=$('mizan-page').selectedIndex<=0;$('mizan-next').disabled=$('mizan-page').selectedIndex>=$('mizan-page').options.length-1;}
@@ -113,13 +129,41 @@ $('save-note').onclick=()=>{const text=$('note-text').value.trim();if(!text)retu
 $('copy').onclick=async()=>{try{await copyText(`${selected.text_original}\n${$('translation-text').textContent}\n${currentLabel()} · ${$('translation').selectedOptions[0].textContent}\nمتن قرآن: Tanzil.net`);toast(msg("research.text_and_citation_copied"));}catch{toast(msg("research.automatic_copy_failed_select_the_text_and"));}};
 let lastSelection='';document.addEventListener('selectionchange',()=>{const s=window.getSelection();if(s?.toString().trim())lastSelection=s.toString().trim();});$('word-search').onclick=()=>{if(!lastSelection)return toast(msg("research.select_a_word_or_phrase_first"));$('search').value=lastSelection;search();};
 $('search-form').onsubmit=e=>{e.preventDefault();search().catch(e=>toast(e.message));};$('library-search').oninput=()=>{libraryLimit=36;renderLibrary();};$('more-books').onclick=()=>{libraryLimit+=36;renderLibrary();};$('notes-search').oninput=renderNotes;
-$('export-notes').onclick=()=>download('mansour-research-backup.json',JSON.stringify({...personal,bookmarkRows:bookmarkRows(personal,preferences.bookmarkFolders),lastBatch:undefined},null,2),'application/json');
+$('export-notes').onclick=()=>personalStore.blocked?download('mansour-research-recovery.txt',personalStore.raw??'','text/plain;charset=utf-8'):download('mansour-research-backup.json',JSON.stringify({...personal,bookmarkRows:bookmarkRows(personal,preferences.bookmarkFolders),lastBatch:undefined},null,2),'application/json');
 $('export-markdown').onclick=()=>download('mansour-research-notes.md','# یادداشت‌های پژوهشی منصور\n\n'+personal.notes.map(n=>`## ${currentLabel(content.ayahs.find(a=>a.id===n.ayahId))}\n\n${n.text}\n`).join('\n'),'text/markdown;charset=utf-8');
 $('import-notes').onclick=()=>$('import-file').click();$('import-file').onchange=async()=>{const file=$('import-file').files[0];try{if(!file)return;if(file.size>20_000_000)throw Error('فایل پشتیبان بیش از حد بزرگ است.');const incoming=validateBackup(JSON.parse(await file.text()));if(persist(mergeBackup(personal,incoming))){renderNotes();toast(msg("research.backup_merged_with_existing_notes"));}}catch(e){toast((e.message || msg("research.invalid_file")));}finally{$('import-file').value='';}};
 $('mizan-volume').onchange=()=>loadMizanVolume().catch(e=>toast(e.message));$('mizan-page').onchange=renderMizanPage;for(const [id,d]of [['mizan-prev',-1],['mizan-next',1]])$(id).onclick=()=>{const s=$('mizan-page');s.selectedIndex=Math.min(s.options.length-1,Math.max(0,s.selectedIndex+d));renderMizanPage();};
 document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.key.toLowerCase()==='k'){e.preventDefault();setView('reader');$('search').focus();}if(e.ctrlKey&&e.key.toLowerCase()==='s'&&activeView==='reader'){e.preventDefault();$('save-note').click();}});
 async function openMizanAt(volume,page){if(!mizanCatalog)await loadMizan();setView('mizan');$('mizan-volume').value=volume;await loadMizanVolume();$('mizan-page').value=page;renderMizanPage();}
-init().then(()=>{try{if(!localStorage.getItem('mansour-backup-v6'))createMigrationBackup();}catch{}setupSearch({content,manifest:fullManifest,openBook:(...args)=>bookReader.open(...args),openMizan:openMizanAt,go:setSurah,view:setView,load:data,toast,notebook});setupResearchControls();setupStudy({content, preferences, remember, selected:()=>selected, go:setSurah, view:setView, load:data, toast, applyAppearance, notebook});setupFolio({content,load:data,plain,selected:()=>selected,go:setSurah,view:setView,notebook,preferences,remember,toast,returningReader});setupKhatmTracker({selected:()=>selected,toast});installLanguageControls();setupMotionPolish();setupWorkspaceShell({view:setView,onOpenMushaf:()=>document.querySelector('.mushaf-formats button')?.click(),onOpenQA:()=>document.querySelector('#tabs [data-tab="qa"]')?.click(),onOpenSearch:()=>{const f=$('fts-panel');if(f){f.open=true;f.querySelector('input[name="term"]')?.focus();}}});setupObservatoryDashboard({selected:()=>selected?{...selected,surah_name:content.surahs.find(s=>s.id===selected.surah_id)?.name_ar||''}:null,tafsir:()=>({id:$('tafsir-one')?.value||'',title:$('tafsir-one')?.selectedOptions?.[0]?.textContent||''}),go:setSurah,view:setView,toast});const s6Host=document.createElement('div');s6Host.id='search6-host';$('search-form')?.after(s6Host);setupSearchEngine6({host:s6Host,getQuery:()=>$('search')?.value||'',onSearch:q=>{if($('search')){$('search').value=q;search().catch(e=>toast(e.message));}},toast});setupOrbitNavigation({getAnchor:()=>selected?{surah_id:selected.surah_id,verse_number:selected.number,ayahId:selected.id}:null});}).catch(e=>{uiText($('loading'), msg("research.setup_failed_0", e.message));document.body.dataset.error=e.message;});
+init().then(()=>{
+  showPersonalRecovery();
+  try{if(!localStorage.getItem('mansour-backup-v6'))createMigrationBackup();}catch{}
+  setupSearch({content,manifest:fullManifest,openBook:(...args)=>bookReader.open(...args),openMizan:openMizanAt,go:setSurah,view:setView,load:data,toast,notebook});
+  setupResearchControls();
+  setupStudy({content,preferences,remember,selected:()=>selected,go:setSurah,view:setView,load:data,toast,applyAppearance,notebook});
+  const folio=setupFolio({content,load:data,plain,selected:()=>selected,go:setSurah,view:setView,notebook,preferences,remember,toast,returningReader});
+  const navigate=destination=>{
+    if(destination==='home')setView('home');
+    else if(destination==='notebook')folio.mode('compose');
+    else if(destination==='search'){
+      setView('library');const panel=$('fts-panel');panel.open=true;panel.querySelector('input[name="term"]')?.focus();
+    }else if(destination==='qa'){
+      folio.mode('investigate');document.querySelector('#tabs [data-tab="qa"]').click();
+    }else if(destination==='study'||destination==='mushaf'){
+      folio.mode('read');folio.mushaf.setEnabled(destination==='mushaf');
+    }
+    document.dispatchEvent(new Event('mansour-route'));
+  };
+  setupKhatmTracker({selected:()=>selected,toast});installLanguageControls();setupMotionPolish();
+  setupWorkspaceShell({view:setView,onOpenMushaf:()=>navigate('mushaf'),onOpenQA:()=>navigate('qa'),onOpenSearch:()=>navigate('search')});
+  setupObservatoryDashboard({selected:()=>selected?{...selected,surah_name:content.surahs.find(s=>s.id===selected.surah_id)?.name_ar||''}:null,tafsir:()=>({id:$('tafsir-one')?.value||'',title:$('tafsir-one')?.selectedOptions?.[0]?.textContent||''}),go:setSurah,view:dest=>dest==='reader'?navigate('study'):setView(dest),onOpenQA:()=>navigate('qa'),toast});
+  const s6Host=document.createElement('div');s6Host.id='search6-host';$('search-form')?.after(s6Host);
+  setupSearchEngine6({host:s6Host,getQuery:()=>$('search')?.value||'',onSearch:q=>{if($('search')){$('search').value=q;search().catch(e=>toast(e.message));}},toast});
+  setupOrbitNavigation({getAnchor:()=>selected?{surah_id:selected.surah_id,verse_number:selected.number,ayahId:selected.id}:null,onNavigate:navigate,getDestination:()=>{
+    if(activeView==='reader')return document.body.dataset.mode==='read'&&folio.mushaf.isEnabled()?'mushaf':'study';
+    return {home:'home',notebook:'notebook',library:'search'}[activeView]||null;
+  }});
+}).catch(e=>{$('loading').hidden=false;uiText($('loading'),msg('research.setup_failed_0',e.message));document.body.dataset.error=e.message;});
 
 function setupResearchControls(){
   const first=$('tafsir-one');

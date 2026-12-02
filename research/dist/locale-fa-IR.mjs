@@ -1,4 +1,18 @@
 export default {
+  "recovery.personalBlocked": "ذخیرهٔ یادداشت‌های آیه خوانده نشد. برای حفظ نسخهٔ اصلی، ثبت تغییرات غیرفعال است؛ فایل خام را برای بازیابی دریافت کنید.",
+  "recovery.rawBackup": "دریافت فایل خام بازیابی",
+
+  "orbit.navigation": "ناوبری اصلی مطالعه و مصحف",
+  "orbit.home": "خانه",
+  "orbit.study": "مطالعه",
+  "orbit.mushaf": "مصحف",
+  "orbit.search": "جست‌وجو",
+  "orbit.notebook": "دفتر فیش",
+  "orbit.qa": "پرسش و پاسخ هوشمند",
+  "orbit.zen": "تمرکز مصحف",
+  "orbit.zenExit": "خروج از حالت تمرکز",
+  "orbit.ribbon": "فرمان‌های مطالعه و پژوهش",
+
   "fusion.findCommand": "جست‌وجو در ابزارها",
   "fusion.noCommands": "ابزاری با این نام پیدا نشد.",
   "fusion.sources": "انتخاب تفسیر",

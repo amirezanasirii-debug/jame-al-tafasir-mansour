@@ -31,3 +31,5 @@ dist/*
 !dist/design-system-3.css
 !dist/observatory-dashboard.css
 !dist/orbit-navigation.css
+
+!dist/mushaf-page.css

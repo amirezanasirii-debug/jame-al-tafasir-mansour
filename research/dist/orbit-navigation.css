@@ -132,6 +132,11 @@ body[data-orbit-mode="mobile-1pane"] .research-workspace .folio-canvas {
   border-radius: 22px 22px 0 0;
   box-shadow: 0 -5px 22px rgba(0, 0, 0, 0.06);
 }
+.orbit-bottom[hidden] {display:none!important}
+.orbit-bottom-item svg {width:23px;height:23px;flex:none}
+.android-adaptive .orbit-bottom {position:static;width:100%;border-radius:0;min-height:64px;box-shadow:none}
+body[data-orbit-mode="mobile-1pane"]:not(.android-adaptive) .folio-modes {display:none}
+body.android-adaptive main {padding-bottom:12px;scroll-padding-bottom:12px}
 
 .orbit-bottom-item {
   display: flex;

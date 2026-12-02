@@ -177,6 +177,7 @@ export function setupMushaf({reader,content,load,plain,selected,go,preferences,r
   translation.addEventListener('change',fillTranslations);
   function change(enabled) {
     preferences.mushafPage=enabled; remember(); render();
+    document.dispatchEvent(new Event('mansour-route'));
     if(enabled) paper.scrollIntoView({block:'start'});
   }
   canvas.prepend(controls,paper,format,display);
@@ -249,5 +250,7 @@ export function setupMushaf({reader,content,load,plain,selected,go,preferences,r
     first.disabled=verse.page===firstPage;last.disabled=verse.page===lastPrintedPage;
   }
   document.addEventListener('mansour-verse',render);
+  if(!document.querySelector('link[href$="mushaf-page.css"]'))document.head.append(Object.assign(document.createElement('link'),{rel:'stylesheet',href:'mushaf-page.css'}));
   render();
+  return {setEnabled:change,isEnabled:()=>reader.classList.contains('with-mushaf')};
 }

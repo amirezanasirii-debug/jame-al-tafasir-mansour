@@ -93,7 +93,7 @@ export function buildObservatorySnapshot({state, selected, tafsirLabel} = {}) {
   };
 }
 
-export function setupObservatoryDashboard({host, selected, tafsir, go, view, toast} = {}) {
+export function setupObservatoryDashboard({host, selected, tafsir, go, view, onOpenQA, toast} = {}) {
   const target = host || document.querySelector('#home .welcome-copy') || document.getElementById('home');
   if (!target) return null;
 
@@ -135,6 +135,7 @@ export function setupObservatoryDashboard({host, selected, tafsir, go, view, toa
   for (const [dest, label, onAction] of [
     ['reader', t('observatory.quick_reader', 'قرآن و تفسیر'), null],
     ['reader', t('observatory.quick_qa', 'پرسش و پاسخ هوشمند'), () => {
+      if(onOpenQA)return onOpenQA();
       view?.('reader');
       document.querySelector('#tabs [data-tab="qa"]')?.click();
     }],

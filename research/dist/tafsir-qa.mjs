@@ -33,26 +33,20 @@ export function extractQueryTerms(question) {
   return {clean, core, expanded: [...expanded]};
 }
 
-function splitPassages(text) {
-  const raw = String(text || '').trim();
-  if (!raw) return [];
-  const lines = raw.split(/\n+/).map(s => s.trim()).filter(Boolean);
-  const chunks = [];
-  for (const line of lines) {
-    if (line.length <= 650) { chunks.push(line); continue; }
-    const sentences = line.split(/(?<=[.!؟۔])\s+/);
-    let buf = '';
-    for (const s of sentences) {
-      if ((buf + ' ' + s).trim().length > 650 && buf) {
-        chunks.push(buf.trim());
-        buf = s;
-      } else {
-        buf = (buf ? buf + ' ' : '') + s;
-      }
+export function passageRanges(value) {
+  const text=String(value??''),spans=[];
+  for(const line of text.matchAll(/[^\r\n]+/g)){
+    let start=line.index,end=start+line[0].length;
+    while(start<end&&/\s/u.test(text[start]))start++;
+    while(end>start&&/\s/u.test(text[end-1]))end--;
+    while(start<end){
+      let stop=Math.min(start+650,end);
+      if(stop<end){const space=text.lastIndexOf(' ',stop);stop=space>start?space:end;}
+      spans.push({excerpt:text.slice(start,stop),start,end:stop});
+      start=stop;while(start<end&&/\s/u.test(text[start]))start++;
     }
-    if (buf.trim()) chunks.push(buf.trim());
   }
-  return chunks;
+  return spans;
 }
 
 export function searchTafsirPassages(question, sources) {
@@ -60,7 +54,8 @@ export function searchTafsirPassages(question, sources) {
   if (!core.length) return [];
   const hits = [];
   for (const src of sources || []) {
-    for (const chunk of splitPassages(src.text)) {
+    for (const span of passageRanges(src.text)) {
+      const chunk=span.excerpt;
       const norm = normalize(chunk);
       let score = 0;
       const matched = [];
@@ -78,6 +73,7 @@ export function searchTafsirPassages(question, sources) {
           volume: src.volume ?? '—',
           page: src.page ?? '—',
           excerpt: chunk,
+          ref: src.ref ? {...src.ref,range:{start:span.start,end:span.end,unit:'utf16'}} : null,
           score,
           matchedTerms: [...new Set(matched)]
         });
@@ -127,29 +123,31 @@ export async function renderTafsirQA({ayah, label, content, offlineManifest, dat
 
   root.append(intro, form, chips, status, results);
 
-  let cachedSources = null;
+  let cachedSources = null,queryTicket=0;
   async function loadAllSources() {
     if (cachedSources) return cachedSources;
     const collected = [];
-    const moyassar = content.books.find(b => b.id === 'moyassar');
+    const bookIndex=content.books.findIndex(b=>b.id==='moyassar');
+    const moyassar=content.books[bookIndex];
     const moyassarEntry = moyassar?.entries.find(e => e.ayah_id === ayah.id);
     if (moyassarEntry?.text) {
-      collected.push({bookId: 'moyassar', bookTitle: 'التفسير الميسر', text: plain(moyassarEntry.text)});
+      collected.push({bookId:'moyassar',bookTitle:moyassar.title,text:plain(moyassarEntry.text),ref:{source:'moyassar',title:moyassar.title,surah:ayah.surah_id,verse:ayah.number,edition:moyassar.version,documentId:'content.json',sectionId:`books/${bookIndex}/entries/${moyassar.entries.indexOf(moyassarEntry)}`}});
     }
     const bookEntries = Object.entries(offlineManifest?.books || {});
     await Promise.allSettled(bookEntries.map(async ([id, title]) => {
       try {
         const d = await data(`offline/tafsir/${id}/${ayah.surah_id}.json`, true);
         const rows = d?.[ayah.number] || [];
-        for (const group of rows) {
-          for (const p of group.pages || []) {
+        for (const [groupIndex,group] of rows.entries()) {
+          for (const [pageIndex,p] of (group.pages || []).entries()) {
             if (p.text) {
               collected.push({
                 bookId: id,
                 bookTitle: group.title || title,
                 volume: group.volume,
                 page: p.page,
-                text: plain(p.text)
+                text: plain(p.text),
+                ref:{source:id,title:group.title||title,surah:ayah.surah_id,verse:ayah.number,edition:offlineManifest.version,documentId:`offline/tafsir/${id}/${ayah.surah_id}.json`,sectionId:`${ayah.number}/${groupIndex}/pages/${pageIndex}`,volume:group.volume,page:p.page}
               });
             }
           }
@@ -161,11 +159,14 @@ export async function renderTafsirQA({ayah, label, content, offlineManifest, dat
   }
 
   async function runQuery() {
+    const ticket=++queryTicket;
     const q = input.value.trim();
     results.replaceChildren();
     if (!q) { status.textContent = 'ابتدا پرسش خود را بنویسید یا یکی از پرسش‌های آماده را بزنید.'; return; }
     status.textContent = 'در حال جست‌وجو در تفاسیر این آیه…';
-    const sources = await loadAllSources();
+    let sources;
+    try{sources=await loadAllSources();}catch{if(ticket===queryTicket)status.textContent='بارگیری منابع انجام نشد؛ دوباره تلاش کنید.';return;}
+    if(ticket!==queryTicket||!root.isConnected)return;
     const hits = searchTafsirPassages(q, sources);
     if (!hits.length) {
       status.textContent = `از میان ${sources.length} بخش تفسیری این آیه، پاسخ مستقیمی با این واژه‌ها یافت نشد.`;
@@ -197,12 +198,13 @@ export async function renderTafsirQA({ayah, label, content, offlineManifest, dat
       };
       actions.append(copyBtn);
 
-      if (notebook) {
+      if (notebook && hit.ref?.edition && hit.ref.documentId && hit.ref.sectionId) {
         const noteBtn = document.createElement('button');
         noteBtn.type = 'button';
         noteBtn.textContent = 'ذخیره در فیش پژوهشی';
         noteBtn.onclick = () => {
           const id = notebook.capture({
+            ref: hit.ref,
             title: `پرسش و پاسخ: ${q}`,
             body: `[[${ayah.surah_id}:${ayah.number}]]\n\nپرسش: ${q}\n\nپاسخ مستند:\n${hit.excerpt}\nمنبع: ${hit.bookTitle} · جلد ${hit.volume} · صفحهٔ ${hit.page}`
           });

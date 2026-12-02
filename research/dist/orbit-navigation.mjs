@@ -1,4 +1,6 @@
 /* Orbit Adaptive Navigation (6.1.0) */
+import {msg,uiText,uiAttr} from './i18n.mjs';
+import {icon} from './adaptive-icons.mjs';
 
 export const ORBIT_BREAKPOINTS = {
   desktop: 1100,
@@ -90,6 +92,7 @@ export function preserveVerseAnchor(container, anchor, options = {}) {
     if (normalized.ayahId !== null) {
       selectors.push(`[data-ayah="${normalized.ayahId}"]`);
       selectors.push(`[data-ayah-id="${normalized.ayahId}"]`);
+      selectors.push(`[data-verse-id="${normalized.ayahId}"]`);
     }
     if (normalized.surah_id > 0 && normalized.verse_number > 0) {
       selectors.push(`[data-surah="${normalized.surah_id}"][data-verse="${normalized.verse_number}"]`);
@@ -135,10 +138,12 @@ export function setupOrbitNavigation(options = {}) {
 
   let bottomBar = document.getElementById('orbit-bottom-nav');
   if (!bottomBar && options.renderBottomNav !== false) {
-    bottomBar = document.createElement('nav');
+    const existing=document.querySelector('.android-adaptive .adaptive-nav');
+    bottomBar = existing || document.createElement('nav');
+    bottomBar.replaceChildren();
     bottomBar.id = 'orbit-bottom-nav';
-    bottomBar.className = 'orbit-bottom';
-    bottomBar.setAttribute('aria-label', 'ناوبری اصلی مطالعه و مصحف');
+    bottomBar.classList.add('orbit-bottom');
+    uiAttr(bottomBar,'aria-label',msg('orbit.navigation'));
 
     for (const dest of ORBIT_DESTINATIONS) {
       const btn = document.createElement('button');
@@ -146,7 +151,8 @@ export function setupOrbitNavigation(options = {}) {
       btn.className = 'orbit-bottom-item';
       btn.dataset.orbitDest = dest.id;
       const label = document.createElement('span');
-      label.textContent = dest.label;
+      uiText(label,msg('orbit.'+dest.id));
+      btn.innerHTML=icon({home:'home',study:'layers',mushaf:'book',search:'search',notebook:'pen'}[dest.id]);
       btn.append(label);
       btn.onclick = () => {
         for (const item of bottomBar.querySelectorAll('.orbit-bottom-item')) {
@@ -159,8 +165,20 @@ export function setupOrbitNavigation(options = {}) {
       };
       bottomBar.append(btn);
     }
-    document.body.append(bottomBar);
+    if(!existing)document.body.append(bottomBar);
   }
+
+  const syncDestination=()=>{
+    const current=options.getDestination?.();
+    for(const item of bottomBar?.querySelectorAll('[data-orbit-dest]')||[]){
+      const active=item.dataset.orbitDest===current;
+      if(active)item.setAttribute('aria-current','page');else item.removeAttribute('aria-current');
+      item.classList.toggle('is-selected',active);
+    }
+  };
+  document.addEventListener('mansour-view',syncDestination);
+  document.addEventListener('mansour-route',syncDestination);
+  syncDestination();
 
   let currentMode = null;
   let rafId = 0;
@@ -189,7 +207,7 @@ export function setupOrbitNavigation(options = {}) {
       options.onModeChange?.(nextMode);
     }
 
-    if (anchor) {
+    if (anchor && !document.getElementById('reader')?.hidden) {
       const container = document.getElementById('reader') || document.body;
       const result = preserveVerseAnchor(container, anchor);
       options.onAnchorRestore?.(result);
@@ -229,6 +247,8 @@ export function setupOrbitNavigation(options = {}) {
       if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener('resize', scheduleSync);
       observer?.disconnect();
+      document.removeEventListener('mansour-view',syncDestination);
+      document.removeEventListener('mansour-route',syncDestination);
       bottomBar?.remove();
     }
   };

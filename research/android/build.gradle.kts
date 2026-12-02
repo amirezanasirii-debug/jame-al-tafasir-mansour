@@ -23,8 +23,8 @@ android {
         applicationId = "org.jamealtafasir.mobile"
         minSdk = 24
         targetSdk = 36
-        versionCode = 60100
-        versionName = "6.1.0"
+        versionCode = 60101
+        versionName = "6.1.1"
 
         vectorDrawables.useSupportLibrary = false
     }
@@ -125,13 +125,17 @@ android.sourceSets.getByName("main").assets.directories.add(
 )
 
 val verifyWebAssets = tasks.register("verifyWebAssets") {
-    description = "Verifies that the production Vite bundle exists before packaging."
+    description = "Verifies the offline research application before packaging."
     group = "verification"
     inputs.dir(rootProject.layout.projectDirectory.dir("dist"))
     doLast {
-        val entryPoint = rootProject.layout.projectDirectory.file("dist/index.html").asFile
-        check(entryPoint.isFile) {
-            "dist/index.html is missing. Run pnpm run build before building Android."
+        val required = listOf("research.html", "research.mjs", "content.json",
+            "personal-store.mjs", "mushaf-page.css", "orbit-navigation.mjs", "offline/manifest.json")
+        for (relative in required) {
+            val asset = rootProject.layout.projectDirectory.file("dist/$relative").asFile
+            check(asset.isFile && asset.length() > 0) {
+                "Missing research asset: dist/$relative. Restore offline assets and run npm run build in research."
+            }
         }
     }
 }

@@ -93,6 +93,7 @@ export function setupFolio({content,load,plain,selected,go,view,notebook,prefere
     document.body.dataset.mode=id;
     for(const [key,button] of modeButtons)button.setAttribute('aria-pressed',String(key===id));
     if(id==='investigate'&&p.focusReading)byId('focus-reading').click();
+    document.dispatchEvent(new Event('mansour-route'));
   }
   const scroller=()=>document.body.classList.contains('android-adaptive')?document.querySelector('main'):window;
   const offsets=new Map();let pendingScroll=0;
@@ -186,6 +187,7 @@ export function setupFolio({content,load,plain,selected,go,view,notebook,prefere
   document.body.classList.add('living-folio');document.body.dataset.mode='read';render();
   if(window.MansourAndroid) {
     setupAdaptiveNavigation({mode,view,home,reader,notebook});
-    setupMushaf({reader,content,load,plain,selected,go,preferences:p,remember});
   }
+  const mushaf=setupMushaf({reader,content,load,plain,selected,go,preferences:p,remember});
+  return {mode,mushaf};
 }

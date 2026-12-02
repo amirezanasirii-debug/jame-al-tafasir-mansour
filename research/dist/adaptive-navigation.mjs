@@ -167,6 +167,7 @@ export function setupAdaptiveNavigation({mode, view, home, reader, notebook}) {
     const current = drawer.open ? 'more' : screen === 'reader' ? body.dataset.mode :
       screen === 'notebook' ? 'compose' : screen === 'home' ? 'home' : 'more';
     for (const el of nav.children) {
+      if(el.hasAttribute('data-orbit-dest'))continue;
       if (el.dataset.action === current) el.setAttribute('aria-current','page');
       else el.removeAttribute('aria-current');
     }

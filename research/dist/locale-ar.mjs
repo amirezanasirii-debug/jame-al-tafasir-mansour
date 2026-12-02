@@ -1,4 +1,18 @@
 export default {
+  "recovery.personalBlocked": "تعذرت قراءة ملاحظات الآيات المحفوظة. أُوقفت التغييرات لحماية الأصل. نزّل ملف الاستعادة الخام.",
+  "recovery.rawBackup": "تنزيل ملف الاستعادة الخام",
+
+  "orbit.navigation": "التنقل في القراءة والبحث",
+  "orbit.home": "الرئيسية",
+  "orbit.study": "الدراسة",
+  "orbit.mushaf": "المصحف",
+  "orbit.search": "البحث",
+  "orbit.notebook": "دفتر البحث",
+  "orbit.qa": "أسئلة التفسير",
+  "orbit.zen": "القراءة المركزة",
+  "orbit.zenExit": "إنهاء القراءة المركزة",
+  "orbit.ribbon": "أوامر القراءة والبحث",
+
   "fusion.findCommand": "بحث في الأدوات",
   "fusion.noCommands": "لم يُعثر على أداة بهذا الاسم.",
   "fusion.sources": "اختيار التفسير",
