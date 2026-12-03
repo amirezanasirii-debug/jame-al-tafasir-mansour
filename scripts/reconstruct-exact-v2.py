@@ -1,5 +1,5 @@
 """Reconstruct exact tested installers without private keys; fail closed on hashes."""
-import argparse,hashlib,json,zipfile,zlib
+import argparse,hashlib,json,zipfile,zlib,struct
 from pathlib import Path
 
 def sha(path):
@@ -14,10 +14,10 @@ def reconstruct(args):
  assert sha(args.patch)==args.sha256,'Patch hash mismatch'
  with zipfile.ZipFile(args.patch) as patch:
   manifest=json.loads(patch.read('manifest.json'))
-  assert manifest['format']=='mansour-exact-release-delta-v2'
+  assert manifest['format']=='mansour-exact-release-delta-v3'
   assert manifest['targetTag']==args.target_tag
   for item in manifest['files']:
-   base=args.base/filename(item['baseFile']);assert sha(base)==item['baseSha256'],'Base hash mismatch'
+   base=args.base/filename(item['baseFile']);assert sha(base) in item['acceptedBaseSha256'],'Base hash mismatch'
    literals=patch.read(filename(item['literalFile']));total=0;digest=hashlib.sha256()
    target=None
    if args.output:
@@ -27,22 +27,21 @@ def reconstruct(args):
     total+=len(data);digest.update(data)
     if target:target.write(data)
    try:
-    with base.open('rb') as f:
+    with base.open('rb') as f,zipfile.ZipFile(base) as archive:
      for op in item['operations']:
       length=op['length'];assert isinstance(length,int) and length>0
-      if 'recompress' in op:
-       assert 0<=op['recompress']<=base.stat().st_size-op['baseLength']
-       assert op['baseMethod'] in (0,8) and 0<=op['rawLength']<=512*1024*1024 and op['level']==6
-       f.seek(op['recompress']);data=f.read(op['baseLength']);assert len(data)==op['baseLength']
-       raw=data if op['baseMethod']==0 else zlib.decompress(data,-15)
-       assert len(raw)==op['rawLength']
-       c=zlib.compressobj(op['level'],zlib.DEFLATED,-15);encoded=c.compress(raw)+c.flush()
-       assert len(encoded)==length,'Deflate output differs';emit(encoded)
-      elif 'copy' in op:
-       assert 0<=op['copy']<=base.stat().st_size-length
-       f.seek(op['copy']);remaining=length
-       while remaining:
-        data=f.read(min(remaining,4*1024*1024));assert data;emit(data);remaining-=len(data)
+      if 'entry' in op:
+       info=archive.getinfo(op['entry']);assert info.compress_size==op['baseLength'] and info.compress_type==op['baseMethod']
+       f.seek(info.header_offset);header=f.read(30);assert header[:4]==b'PK\x03\x04'
+       n,e=struct.unpack_from('<HH',header,26);f.seek(info.header_offset+30+n+e)
+       data=f.read(info.compress_size)
+       assert hashlib.sha256(data).hexdigest()==op['basePayloadSha256'],f"Base payload differs: {op['entry']}"
+       if op.get('recompress'):
+        assert op['baseMethod'] in (0,8) and 0<=op['rawLength']<=512*1024*1024 and op['level']==6
+        raw=data if op['baseMethod']==0 else zlib.decompress(data,-15)
+        assert len(raw)==op['rawLength']
+        c=zlib.compressobj(op['level'],zlib.DEFLATED,-15);data=c.compress(raw)+c.flush()
+       assert len(data)==length,'Output payload length differs';emit(data)
       else:
        assert 0<=op['literal']<=len(literals)-length
        emit(literals[op['literal']:op['literal']+length])
