@@ -1,0 +1,47 @@
+name: Reconstruct exact verified Mansour 6.2.3 installers
+on:
+  push:
+    branches: [codex/publish-openbot-6.2.3]
+    paths: [.github/workflows/research-623-exact-assets.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  reconstruct:
+    if: github.repository == 'amirezanasirii-debug/jame-al-tafasir-mansour'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: amirezanasirii-debug/jame-al-tafasir-mansour
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.10.6'
+          architecture: x64
+      - name: Require the unpublished draft and tested source
+        run: |
+          $release = gh api repos/$env:GH_REPO/releases/466917290 | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or !$release.draft -or $release.tag_name -ne 'research-v6.2.3' -or $release.target_commitish -ne '323dba8b80eae2033d502c54f6e0e8be056a057f') { throw 'Release state differs; do not overwrite anything' }
+          python -c "import sys,zlib; print(sys.version); print('zlib',zlib.ZLIB_RUNTIME_VERSION)"
+      - name: Download existing release files and pinned delta
+        run: |
+          New-Item -ItemType Directory base,inputs,reconstructed | Out-Null
+          gh release download research-v3.2.2 --pattern 'Mansour-Research-3.2.2-Android.apk' --pattern 'Mansour-Research-3.2.2-Windows-Portable.zip' --dir base
+          if ($LASTEXITCODE -ne 0) { throw 'Base download failed' }
+          gh release download research-v6.2.3 --pattern 'Mansour-6.2.3-Exact-Inputs.zip' --dir inputs
+          if ($LASTEXITCODE -ne 0) { throw 'Delta download failed' }
+      - name: Reconstruct and verify the exact tested bytes
+        run: |
+          python scripts/reconstruct-exact-v2.py --patch inputs/Mansour-6.2.3-Exact-Inputs.zip --sha256 7301e5aae350416850832467ed06264e239c2365f2479338cd1b48025dd198c0 --base base --output reconstructed --target-tag research-v6.2.3
+          if ($LASTEXITCODE -ne 0) { throw 'Exact installer verification failed; nothing uploaded' }
+      - name: Upload the verified installers to the draft
+        run: |
+          gh release upload research-v6.2.3 reconstructed/Mansour-Research-6.2.3-Android.apk reconstructed/Mansour-Research-6.2.3-Windows-Portable.zip
+          if ($LASTEXITCODE -ne 0) { throw 'Upload failed; release stays unpublished' }
