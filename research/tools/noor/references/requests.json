@@ -1,0 +1,328 @@
+{
+  "quran-statistics": {
+    "service": "quran",
+    "path": "Home/GetDataStatistics",
+    "method": "GET",
+    "params": {
+      "language": "fa"
+    }
+  },
+  "quran-surahs": {
+    "service": "quran",
+    "path": "Surah/ListSurahLight",
+    "method": "GET",
+    "params": {
+      "language": "fa"
+    }
+  },
+  "quran-surah": {
+    "service": "quran",
+    "path": "Surah/GetSurah/",
+    "method": "GET",
+    "params": {
+      "id": 3,
+      "language": "fa"
+    }
+  },
+  "quran-about-surah": {
+    "service": "quran",
+    "path": "Surah/AboutSurahV2/",
+    "method": "GET",
+    "params": {
+      "id": 3,
+      "language": "fa"
+    }
+  },
+  "quran-about-name": {
+    "service": "quran",
+    "path": "Propername/AboutPropername/",
+    "method": "GET",
+    "params": {
+      "id": 47,
+      "language": "fa"
+    }
+  },
+  "quran-name": {
+    "service": "quran",
+    "path": "Propername/GetPropername",
+    "method": "GET",
+    "params": {
+      "id": 47,
+      "language": "fa"
+    }
+  },
+  "quran-orthographies": {
+    "service": "quran",
+    "path": "Quran/ListOrthography/",
+    "method": "GET",
+    "params": {
+      "language": "fa"
+    }
+  },
+  "quran-ayahs": {
+    "service": "quran",
+    "path": "Ayah/AyahListBySurah/",
+    "method": "GET",
+    "params": {
+      "surahId": 1,
+      "orthographyId": 4
+    }
+  },
+  "quran-page": {
+    "service": "quran",
+    "path": "Quran/ListAyahByPageMoshaf/",
+    "method": "GET",
+    "params": {
+      "language": "fa",
+      "orthographyId": 4,
+      "pages": "1,2",
+      "recitorId": 9,
+      "translateId": 9
+    }
+  },
+  "quran-translations": {
+    "service": "quran",
+    "path": "Ayah/ListTranslate/",
+    "method": "GET",
+    "params": {
+      "surahId": 3,
+      "ayahNumber": 159,
+      "language": "fa",
+      "order": 0,
+      "pageNumber": 1,
+      "pageSize": 2,
+      "bookIds": "",
+      "languageIds": "",
+      "religionIds": "",
+      "translateTypeIds": ""
+    }
+  },
+  "quran-commentaries": {
+    "service": "quran",
+    "path": "Ayah/ListCommentary/",
+    "method": "GET",
+    "params": {
+      "surahId": 3,
+      "ayahNumber": 159,
+      "language": "fa",
+      "order": 0,
+      "pageNumber": 1,
+      "pageSize": 2,
+      "authorIds": "",
+      "bookIds": "",
+      "centuryIds": "",
+      "commentaryTypeIds": "",
+      "languageIds": "",
+      "religionIds": ""
+    }
+  },
+  "quran-hadith": {
+    "service": "quran",
+    "path": "Ayah/ListHadithWithGrouping/",
+    "method": "GET",
+    "params": {
+      "surahId": 3,
+      "ayahNumber": 159,
+      "language": "fa",
+      "order": 0,
+      "pageNumber": 1,
+      "pageSize": 2,
+      "bookIds": "",
+      "centuryIds": "",
+      "hadithTypeId": "",
+      "religionIds": ""
+    }
+  },
+  "quran-words": {
+    "service": "quran",
+    "path": "Ayah/ListRelatedVocabulary/",
+    "method": "GET",
+    "params": {
+      "surahId": 3,
+      "ayahNumber": 159,
+      "language": "fa",
+      "order": 0,
+      "pageNumber": 1,
+      "pageSize": 2,
+      "definitionId": 0,
+      "languageId": 0,
+      "orthographyId": 4,
+      "translationId": 0,
+      "wordId": 0
+    }
+  },
+  "quran-names": {
+    "service": "quran",
+    "path": "Ayah/ListRelatedProperName/",
+    "method": "GET",
+    "params": {
+      "surahId": 2,
+      "ayahNumber": 102,
+      "language": "fa",
+      "order": 0,
+      "pageNumber": 1,
+      "pageSize": 2,
+      "propernameGroupIds": ""
+    }
+  },
+  "quran-topics": {
+    "service": "quran",
+    "path": "Ayah/listRelatedSubject/",
+    "method": "GET",
+    "params": {
+      "surahId": 3,
+      "ayahNumber": 159,
+      "language": "fa",
+      "order": 0,
+      "pageNumber": 1,
+      "pageSize": 2,
+      "languages": "",
+      "subjectGroupPathOrders": ""
+    }
+  },
+  "quran-related": {
+    "service": "quran",
+    "path": "Ayah/ListRelatedAyah/",
+    "method": "GET",
+    "params": {
+      "surahId": 3,
+      "ayahNumber": 159,
+      "language": "fa",
+      "order": 0,
+      "pageNumber": 1,
+      "pageSize": 2,
+      "relatedAyahTypeId": 0,
+      "bookIds": "",
+      "fallPlaceIds": "",
+      "surahIds": ""
+    }
+  },
+  "quran-commentary": {
+    "service": "quran",
+    "path": "commentary/GetCommentary",
+    "method": "GET",
+    "params": {
+      "bySarAyah": "true",
+      "checkAuth": "false",
+      "id": 19549605,
+      "language": "fa",
+      "returnUrl": ""
+    }
+  },
+  "quran-vocabulary": {
+    "service": "quran",
+    "path": "Vocabulary/Single/",
+    "method": "GET",
+    "params": {
+      "Id": 3983,
+      "enId": 0
+    }
+  },
+  "quran-topic": {
+    "service": "quran",
+    "path": "Subject/SubjectSingle/",
+    "method": "GET",
+    "params": {
+      "subjectId": 232473
+    }
+  },
+  "quran-topic-path": {
+    "service": "quran",
+    "path": "Subject/SubjectPath/",
+    "method": "GET",
+    "params": {
+      "subjectId": 232473
+    }
+  },
+  "quran-topic-ayahs": {
+    "service": "quran",
+    "path": "Subject/SubjectRelatedAyahV2/",
+    "method": "GET",
+    "params": {
+      "subjectId": 232473,
+      "order": 0,
+      "pageNumber": 1,
+      "pageSize": 2
+    }
+  },
+  "quran-related-evidence": {
+    "service": "quran",
+    "path": "Ayah/AyahRelatedAyahDocuments",
+    "method": "GET",
+    "params": {
+      "surahId": 3,
+      "ayahNumber": 159,
+      "relatedSurahId": 2,
+      "relatedAyahNumber": 222,
+      "language": "fa"
+    }
+  },
+  "quran-in-books": {
+    "service": "quran",
+    "path": "Ayah/ListLibrary/",
+    "method": "GET",
+    "params": {
+      "surahId": 3,
+      "ayahNumber": 159,
+      "pageNumber": 1,
+      "pageSize": 2,
+      "languages": "",
+      "books": "",
+      "creators": "",
+      "publishers": "",
+      "subjects": "",
+      "sort": 0
+    }
+  },
+  "quran-analysis": {
+    "service": "quran",
+    "path": "AnalysisSearch/RelationListV2",
+    "method": "GET",
+    "params": {
+      "surahId": 1,
+      "ayahId": 5,
+      "relationId": 0
+    }
+  },
+  "quran-rhetoric": {
+    "service": "quran",
+    "path": "Ayah/RelatedRhetoric",
+    "method": "GET",
+    "params": {
+      "surahNumber": 1,
+      "ayahNumber": 5
+    }
+  },
+  "quran-recitors": {
+    "service": "quran",
+    "path": "Quran/ListRecitor/",
+    "method": "GET",
+    "params": {
+      "surahId": 1,
+      "language": "fa"
+    }
+  },
+  "quran-audio": {
+    "service": "quran",
+    "path": "Quran/RecitationList",
+    "method": "GET",
+    "params": {
+      "surahId": 1,
+      "recitorId": 9
+    }
+  },
+  "quran-translated-audio": {
+    "service": "quran",
+    "path": "Quran/RecitationList",
+    "method": "GET",
+    "params": {
+      "surahId": 1,
+      "recitorId": 1008
+    }
+  },
+  "quran-juz": {
+    "service": "quran",
+    "path": "Juz/ListJuz",
+    "method": "GET"
+  }
+}

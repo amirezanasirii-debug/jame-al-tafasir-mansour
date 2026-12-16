@@ -42,3 +42,7 @@
 .lexical-observatory>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}.lexical-observatory article{border-inline-start:2px solid var(--folio-metal);padding-inline-start:12px}.lexical-observatory article button{display:block;width:100%;text-align:start;border:0;border-block-end:1px solid var(--line);border-radius:0}.lexical-observatory progress{width:100%;accent-color:var(--accent)}.search-preview{padding-inline-start:16px;border-inline-start:2px solid var(--folio-metal)}.search-preview p{max-height:24vh;overflow:auto;white-space:pre-wrap}.nb-paper{border-block-start:2px solid var(--folio-metal)}#nb-preview p:has(+h3){margin-block-end:20px}
 .living-folio #toast{bottom:calc(77px + env(safe-area-inset-bottom));pointer-events:none;max-width:min(92vw,460px)}.living-folio .topbar .top-actions button{min-height:44px}.living-folio .topbar .top-actions{gap:3px}.folio-location:focus-visible,.folio-modes button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media print{.folio-modes,.folio-controls,.folio-spine,.dock-size,.folio-location{display:none!important}.living-folio .study-grid{display:block}}
+
+.folio-draft #save-note ~ button {min-height:44px;margin-inline:6px}
+.folio-draft #save-note ~ button[hidden] {display:none}
+.folio-draft #save-note ~ [role=status]:not(:empty) {display:block;margin-block:8px;line-height:1.9;color:var(--text)}

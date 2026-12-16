@@ -105,3 +105,178 @@ html[dir] body.android-adaptive main {
 @media(prefers-reduced-motion:reduce) {
   .android-adaptive *, .android-adaptive *::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; }
 }
+
+/* Mobile reading and research. */
+body.android-adaptive.living-folio {--folio-space:clamp(12px,4vw,25px)}
+html[dir] body.android-adaptive main {padding-inline:var(--folio-space)}
+body.android-adaptive.living-folio .adaptive-header {gap:0;border:0;margin:0 0 6px;padding-block:6px;min-height:60px}
+body.android-adaptive.living-folio .adaptive-header button {background:transparent!important;box-shadow:none;min-width:44px;padding:4px;min-height:46px;color:var(--text)!important}
+body.android-adaptive .adaptive-header .adaptive-brand {font-size:clamp(.85rem,3.8vw,1.08rem);gap:7px;line-height:1.55}
+body.android-adaptive .adaptive-brand svg {width:32px;height:32px;padding:5px;border-radius:12px 12px 6px 6px;background:var(--accent);color:var(--on-action)}
+body.android-adaptive .adaptive-header .adaptive-commands {height:auto;padding:0;position:static}
+body.android-adaptive .adaptive-commands>button {width:44px;height:46px}
+body.android-adaptive .adaptive-header .adaptive-choices {top:100%;bottom:auto;inset-inline:0;margin:auto;transform:none;width:max-content;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 34px #081e3029;padding:6px;align-items:center}
+body.android-adaptive .adaptive-header .adaptive-choices button {margin:0}
+body.android-adaptive .adaptive-choices[hidden],body.android-adaptive .adaptive-commands[hidden]{display:none}
+body.android-adaptive.living-folio .adaptive-split {display:flex;flex-direction:column;align-items:stretch;gap:14px}
+body.android-adaptive.living-folio .adaptive-rail {position:static;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));order:0;gap:2px;align-self:stretch;width:100%;padding:0;overflow:visible}
+body.android-adaptive.living-folio #home .adaptive-rail button {background:none!important;box-shadow:none;border:0;justify-content:start;padding:2px 0;font-size:.77rem;gap:6px}
+body.android-adaptive .adaptive-rail svg {background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:10px;width:46px;height:46px}
+body.android-adaptive .adaptive-rail button:nth-child(2n) svg {border-radius:50%}
+body.android-adaptive #home .session-sidebar {display:grid;grid-template-columns:minmax(0,1fr);margin:0;gap:14px}
+body.android-adaptive #home .session-sidebar :is(.folio-recent,.source-card) {padding:14px;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;box-shadow:none}
+body.android-adaptive #home .session-sidebar h3 {margin:0;font-size:1.05rem}
+body.android-adaptive #home .session-sidebar p {margin:6px 0;font-size:.9rem}
+body.android-adaptive.living-folio .adaptive-dock {padding:0 0 env(safe-area-inset-bottom);background:var(--panel)}
+body.android-adaptive.living-folio #orbit-bottom-nav {border:0;border-top:1px solid var(--line);border-radius:0;padding:6px;gap:2px;box-shadow:0 -4px 18px #091a1a09}
+body.android-adaptive.living-folio #orbit-bottom-nav button {font-size:.76rem;gap:4px;border-radius:16px;box-shadow:none;min-height:52px}
+body.android-adaptive.living-folio #orbit-bottom-nav button[aria-current=page] {background:var(--soft)!important;color:var(--accent)!important}
+body.android-adaptive.living-folio #orbit-bottom-nav button[data-orbit-dest=mushaf] {background:var(--accent)!important;color:var(--on-action)!important;border-radius:23px 23px 14px 14px}
+body.android-adaptive.living-folio #orbit-bottom-nav button[data-orbit-dest=mushaf][aria-current=page] {box-shadow:inset 0 0 0 2px var(--gold)}
+body.android-adaptive #reader .reader-command {margin:0;padding:0;gap:0}
+body.android-adaptive #reader .reader-toolbar {display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 44px 44px;gap:5px;align-items:end;padding:0;margin:0}
+body.android-adaptive #reader .reader-toolbar label:not([hidden]) {min-width:0;font-size:.78rem;gap:3px}
+body.android-adaptive #reader .reader-toolbar :is(select,button) {min-width:0;min-height:44px;border-radius:13px;padding:4px;width:100%;font-size:.88rem}
+body.android-adaptive #reader .adaptive-reader-tools {margin:0;border:0}
+body.android-adaptive #reader .adaptive-reader-tools>summary {font-size:.86rem}
+body.android-adaptive #reader .folio-canvas {padding:0;border:0;background:transparent;box-shadow:none}
+body.android-adaptive #reader .surah-dossier {border:0;box-shadow:none;padding:6px 0;margin:0;gap:8px;background:transparent}
+body.android-adaptive #reader .surah-dossier h2 {font-size:1.17rem;margin:0}
+body.android-adaptive #reader .surah-dossier p {font-size:.78rem;margin:0}
+body.android-adaptive #reader .mushaf-formats {margin:0 auto 6px}
+body.android-adaptive #reader #reading-pane {padding:0;background:transparent;border:0}
+body.android-adaptive #reader[data-format=verses] #verse-stream {padding:2px;max-height:68dvh}
+body.android-adaptive #reader[data-format=verses] .verse-row {border-radius:18px;padding:9px 12px;gap:6px;grid-template-columns:minmax(0,1fr) 44px auto}
+body.android-adaptive #reader[data-format=verses] .verse-row.selected {box-shadow:inset -3px 0 0 var(--accent)}
+body.android-adaptive #reader[data-format=verses] .verse-row :is(.verse-select,.verse-study,.stream-mark) {padding:3px 6px;min-height:44px;min-width:44px;font-size:.8rem;border:0;border-radius:12px}
+body.android-adaptive #reader[data-format=verses] .verse-row .stream-mark {font-size:1.35rem}
+body.android-adaptive #reader[data-format=verses] .verse-row .stream-translation {padding-block:5px;border-top:1px solid var(--line);line-height:1.9}
+@media(prefers-reduced-motion:no-preference) {
+ @keyframes folio-rise {from{opacity:0;transform:translateY(7px)}}
+ body.android-adaptive .adaptive-choices:not([hidden]) {animation:folio-rise .32s ease-out}
+ body.android-adaptive .adaptive-action:active {transform:scale(.97)}
+}
+
+body.android-adaptive #reader .folio-sheets {display:grid;grid-template-columns:1fr 1fr;width:100%;grid-column:1/-1;gap:6px;margin-block:3px}
+body.android-adaptive #reader .folio-sheets :is(#surah-profile,.adaptive-reader-tools) {margin:0;padding:0;min-width:0;background:transparent;border:0;box-shadow:none}
+body.android-adaptive #reader .folio-sheets details[open] {grid-column:1/-1;order:2}
+body.android-adaptive #reader .folio-sheets summary {cursor:pointer;color:var(--accent);line-height:1.55;padding:10px 6px;font-size:.86rem;min-height:44px}
+body.android-adaptive #reader .folio-sheets summary:focus-visible {outline:2px solid var(--accent)}
+body.android-adaptive #reader .mushaf-formats {width:100%;display:flex;justify-content:center;gap:2px;padding:4px;border-radius:17px}
+body.android-adaptive #reader .mushaf-formats button {flex:1;padding:5px;font-size:.87rem;min-height:44px;border-radius:13px}
+body.android-adaptive #reader .mushaf-formats[hidden] {display:none}
+body.android-adaptive #reader #reading-pane .card-top {padding:3px 4px;margin:0 0 6px}
+body.android-adaptive #reader #stream-heading {font-size:1.03rem;font-weight:650}
+body.android-adaptive #reader #reading-pane .card-top button {background:transparent!important;border:0;color:var(--accent)!important}
+body.android-adaptive #reader[data-format=verses] .verse-row .stream-arabic {padding:4px 0 8px;line-height:2.05}
+body.android-adaptive #reader[data-format=verses] .verse-row .stream-translation {font-size:1.01em;color:var(--muted)}
+@media(max-width:355px) {
+  body.android-adaptive .adaptive-brand svg {display:none}
+  body.android-adaptive .adaptive-header .adaptive-brand {font-size:.82rem}
+  body.android-adaptive .adaptive-rail span {font-size:.7rem}
+}
+/* Flowing ink and brass over a continuous page. */
+body.android-adaptive.living-folio #home .adaptive-split {gap:0;min-width:0}
+body.android-adaptive.living-folio #home .adaptive-split [hidden] {display:none!important}
+body.android-adaptive.living-folio #home .adaptive-paper {
+  border:none;box-shadow:none;background:none;overflow:visible;border-radius:0;width:auto;
+  margin-inline:calc(-1 * var(--folio-space));margin-top:-6px
+}
+body.android-adaptive #home .open-folio {
+  position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;
+  background:radial-gradient(ellipse at 110% 80%,#94624d88,transparent 47%),
+    radial-gradient(ellipse at -10% -15%,#43888b,transparent 57%),linear-gradient(133deg,#10404b,#102742 58%,#242438);
+  padding:15px clamp(18px,6vw,48px) 25px;color:#fff;border:0;border-radius:0 0 32px 32px;gap:0;box-shadow:none
+}
+body.android-adaptive[data-view=home] .adaptive-header {margin-inline:calc(-1 * var(--folio-space));padding-inline:var(--folio-space);background:#123340;color:white}
+body.android-adaptive.living-folio[data-view=home] .adaptive-header>button,
+body.android-adaptive.living-folio[data-view=home] .adaptive-header .adaptive-commands>button {color:#fff!important}
+body.android-adaptive[data-view=home] .adaptive-brand svg {color:#ffe0a2;background:none;padding:3px}
+.ink-tides {position:absolute;inset:0;z-index:-1;pointer-events:none}
+.ink-tides svg {width:100%;height:100%;stroke:#ffd69c;stroke-width:.7;opacity:.32;fill:none}
+body.android-adaptive #home .adaptive-cover {padding:0;margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:0;background:transparent;color:inherit}
+body.android-adaptive #home .adaptive-session-label {display:none}
+body.android-adaptive #home .adaptive-identity {margin:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+html body.android-adaptive.living-folio #home .open-folio .adaptive-cover h2,
+html body.android-adaptive.living-folio.dark #home .open-folio .adaptive-cover h2 {
+  font-size:1.55rem;font-weight:600;line-height:1.7;color:#fff9ed!important;padding:0;margin:0;border:0
+}
+html body.android-adaptive.living-folio.dark #home .open-folio .adaptive-cover .folio-address,
+body.android-adaptive #home .open-folio .adaptive-cover .folio-address {font-size:.77rem;color:#c9e2ed!important;border:0;margin:0;padding:0}
+html body.android-adaptive.living-folio #home .open-folio .adaptive-cover .jump-home {margin-inline-start:auto;border:0;color:#fff3d6!important;background:#10293eaa!important;padding:5px 11px;border-radius:14px;min-height:44px;font-size:.81rem;text-decoration:none}
+body.android-adaptive #home .home-passage {max-height:36vh;overflow:auto;overscroll-behavior:auto;margin-block:12px 0}
+html body.android-adaptive.living-folio #home .open-folio .home-passage .home-verse {
+  font-size:clamp(1.48rem,6.6vw,2.1rem);text-align:center;line-height:2.05;padding:2px 0 5px;
+  max-height:none;overflow:visible;margin:0;color:#fffdf6!important;background:none
+}
+body.android-adaptive #home .home-translation {font-size:.96rem;font-weight:400;text-align:center;line-height:1.95;margin:0 auto 6px;max-width:60ch;color:#f5eee2}
+body.android-adaptive #home .open-folio .folio-resume-meta {margin:5px 0 15px;border:0;padding:0;font-size:.79rem;text-align:center;color:#c7dce5}
+body.android-adaptive #home .open-folio .welcome-actions {display:flex;align-items:center;gap:12px;margin:0;flex-wrap:nowrap}
+html body.android-adaptive.living-folio #home .open-folio .welcome-actions button {flex:1;min-width:0;min-height:46px;color:white!important;border:1px solid #ffffff69;background:#10233855!important;border-radius:14px;font-size:.9rem;line-height:1.6;margin:0;padding:6px;box-shadow:none}
+html body.android-adaptive.living-folio #home .open-folio .welcome-actions button.primary {background:#ffe5b8!important;color:#182b3d!important;border-color:transparent}
+body.android-adaptive #home .folio-switch {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line);margin:10px 0 4px}
+html body.android-adaptive.living-folio #home .folio-switch button {color:var(--muted)!important;background:none!important;border-radius:0;border:none;border-bottom:3px solid transparent;min-height:50px;padding:4px;font-size:.93rem;box-shadow:none}
+html body.android-adaptive.living-folio #home .folio-switch button[aria-pressed=true] {border-color:var(--accent);color:var(--accent)!important;font-weight:750}
+body.android-adaptive #home .folio-index {display:grid;min-width:0}
+html body.android-adaptive.living-folio #home .index-leaf {display:grid;grid-template-columns:40px 1fr auto 18px;gap:10px;align-items:center;box-shadow:none;border:0;border-bottom:1px solid var(--line);border-radius:0;color:var(--text)!important;background:transparent!important;min-height:66px;padding:8px 0;text-align:start;width:100%;content-visibility:auto;contain-intrinsic-size:auto 66px}
+body.android-adaptive #home .index-leaf span {width:36px;height:36px;display:grid;place-items:center;position:relative;font-size:.87rem;color:var(--accent)}
+.index-leaf span:before,.index-leaf span:after {content:"";position:absolute;inset:4px;transform:rotate(45deg);border:1px solid var(--gold);border-radius:5px}
+.index-leaf span:after {transform:rotate(0);opacity:.65}
+body.android-adaptive #home .index-leaf b {font-weight:550;font-size:1.25rem}
+body.android-adaptive #home .index-leaf small {color:var(--muted);font-size:.78rem}
+body.android-adaptive #home .index-leaf svg {width:17px;color:var(--muted)}
+html[dir=rtl] .index-leaf svg {transform:rotate(180deg)}
+body.android-adaptive #home .index-leaf[aria-current] b {color:var(--accent)}
+body.android-adaptive #home .index-more {min-height:48px;margin:10px 0}
+body.android-adaptive #home .adaptive-rail {margin-block:14px}
+body.android-adaptive #home :is(.folio-switch,.folio-index) button:focus-visible {outline:2px solid var(--accent);outline-offset:-2px}
+@media(min-width:700px){body.android-adaptive #home .folio-index {grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}}
+@media(prefers-reduced-motion:no-preference){.folio-index:not([hidden]),.ink-tides{animation:folio-rise .22s ease-out}}
+/* Keep the actions light and the text on a single surface. */
+body.android-adaptive.living-folio #reader[data-format=verses] .verse-row {border:0;border-bottom:1px solid var(--line);margin:0;padding:10px 8px 14px;border-radius:0;background:none;box-shadow:none}
+body.android-adaptive.living-folio #reader[data-format=verses] .verse-row.selected {background:var(--panel);box-shadow:inset -2px 0 var(--gold)}
+body.android-adaptive.living-folio #reader[data-format=verses] .verse-row .verse-study {color:var(--accent)!important;background:transparent!important;font-weight:650}
+body.android-adaptive.living-folio #reader[data-format=verses] .verse-row .stream-translation {border-top:none;padding:0;font-size:1rem}
+body.android-adaptive.living-folio #reader[data-format=verses] .verse-row .stream-arabic {padding:0 0 5px}
+
+body.android-adaptive.dark #nb-list .nb-note[aria-current=true] :is(span,small,strong) {color:var(--on-action)!important}
+
+/* The home search uses the same offline form as the desktop workspace. */
+body.android-adaptive #home .open-folio .command-line {
+  order:0; flex:0 0 auto; align-self:center; width:100%; max-inline-size:40rem;
+  padding:3px 8px; margin:0 auto 13px; border-radius:14px; gap:5px;
+  background:#0c2438de; border:1px solid #a2c5ca85; display:flex;
+}
+html body.android-adaptive #home .open-folio .command-line input {
+  min-width:0; font-size:.94rem; padding:4px; color:#fff; background:transparent;
+  border:0; box-shadow:none; line-height:1.75;
+}
+body.android-adaptive #home .command-line input::placeholder {color:#dae9ed;opacity:1}
+html body.android-adaptive.living-folio #home .command-line button {
+  display:flex; align-items:center; gap:6px; flex:none; padding:5px 9px;
+  background:transparent!important; color:#ffe5b8!important; box-shadow:none; font-size:.85rem; border:0;
+}
+body.android-adaptive #home .command-line:focus-within {outline:2px solid #ffe5b8;outline-offset:2px}
+body.android-adaptive .verse-sheet {
+  position:fixed; inset:auto 0 0; margin:0 auto; width:100%; max-width:38rem;
+  padding:12px 20px calc(18px + env(safe-area-inset-bottom,0px));
+  border-radius:24px 24px 0 0; overscroll-behavior:contain;
+}
+.verse-sheet .sheet-heading {display:flex;align-items:center;justify-content:space-between}
+.verse-sheet .sheet-heading h2 {margin:0;color:var(--accent);font-size:1.1rem}
+.verse-sheet .sheet-heading button {display:grid;place-items:center;min-height:44px;min-width:44px;border:0}
+.verse-sheet .sheet-passage {max-height:34vh;overflow:auto;padding:0 4px 12px}
+.verse-sheet .sheet-passage p {margin:0 0 5px;line-height:1.9}
+.verse-sheet .sheet-passage p[lang=ar] {font:400 1.6rem/2 'Amiri Quran',Amiri,serif;text-align:center}
+.verse-sheet .sheet-passage small {color:var(--muted)}
+.verse-sheet .sheet-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line);gap:6px;padding-top:12px}
+body.android-adaptive .verse-sheet .sheet-actions button {display:flex;align-items:center;justify-content:start;gap:8px;min-height:52px;padding:8px;font-size:.93rem;text-align:start}
+.verse-sheet .sheet-actions svg {flex:none;color:var(--accent)}
+@media(max-width:355px){body.android-adaptive .verse-sheet {padding-inline:12px}.verse-sheet .sheet-actions svg {width:18px}}
+
+@media (max-width:375px) {
+  html body.android-adaptive.living-folio #home .command-line button {
+    font-size:0;gap:0;min-width:44px;justify-content:center;
+  }
+}
+.android-adaptive #fts-panel [role=status] {scroll-margin-top:12px}

@@ -22,7 +22,7 @@ if output.is_relative_to(runtime) or output.is_relative_to(source):
     raise SystemExit('Output must be outside runtime and source.')
 if not (runtime/'resources').is_dir() or not list(runtime.glob('*.exe')):
     raise SystemExit('A complete extracted Windows Electron runtime is required.')
-required = ['research.html', 'research.mjs', 'content.json', 'offline/manifest.json', 'mushaf-page.css']
+required = ['research.html', 'research.mjs', 'content.json', 'offline/manifest.json', 'mushaf-page.css', 'line-hints.mjs']
 for name in required:
     if not (source/'dist'/name).is_file():
         raise SystemExit(f'Missing offline research asset: {name}')

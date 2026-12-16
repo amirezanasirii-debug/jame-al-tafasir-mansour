@@ -1,64 +1,169 @@
-/* The proportions belong to the physical leaf. Control sizes belong to the app chrome. */
-.living-folio .mushaf-formats,.living-folio .mushaf-pages { align-items:center; justify-content:center; gap:4px; flex-wrap:wrap; }
-.living-folio .mushaf-formats { display:flex; padding:3px; margin:8px auto; width:fit-content; background:var(--soft); border-radius:12px; }
+/* Reading controls remain independent of Quran text size. */
+.living-folio .mushaf-formats {
+  display:flex; flex-wrap:wrap; justify-content:center; gap:4px; padding:3px;
+  margin:12px auto; width:fit-content; background:var(--soft); border-radius:12px;
+}
 .living-folio .mushaf-formats button { min-height:48px; padding:5px 10px; font-size:.86rem; border:0; background:transparent; }
-.living-folio .mushaf-formats [aria-pressed=true] { color:var(--adaptive-on-accent,#fff); background:var(--accent); }
+.living-folio .mushaf-formats [aria-pressed=true] { color:var(--on-action,#fff); background:var(--accent); }
 .living-folio .mushaf-jump { color:var(--accent); }
-.living-folio #reader:not(.with-mushaf) .mushaf-jump,.living-folio[data-mode=investigate] .mushaf-formats { display:none; }
-.living-folio :is(.mushaf-pages,.mushaf-display,.mushaf-leaf) { display:none; }
+.living-folio #reader:not(.with-mushaf) .mushaf-jump,.living-folio[data-mode=investigate] .mushaf-formats {display:none}
+.living-folio :is(.mushaf-toolbar,.mushaf-display,.mushaf-leaf,.mushaf-edition) {display:none}
 .living-folio[data-mode=read] .with-mushaf>.reader-command,
-.living-folio[data-mode=read] .with-mushaf .folio-canvas>:is(.surah-dossier,.reading-pane) { display:none; }
-.living-folio[data-mode=read] .with-mushaf .folio-canvas { padding:0; background:transparent; border:0; }
-.living-folio[data-mode=read] .with-mushaf .mushaf-pages { display:flex; margin:8px 0; }
-.living-folio .mushaf-pages :is(select,button) { min-height:48px; font-size:.85rem; }
-.living-folio .mushaf-pages { direction:rtl; }
-.living-folio .mushaf-pages .mushaf-turn { min-width:48px; padding:4px; font:600 1.1rem/1 system-ui,sans-serif; }
-.living-folio[data-mode=read] .with-mushaf .mushaf-display { display:block; margin:8px 0; }
-.living-folio .mushaf-display summary,.living-folio .mushaf-caption,.living-folio .mushaf-size { min-height:48px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-.living-folio .mushaf-edition { color:var(--muted); }
-.living-folio .mushaf-ribbon { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-block:8px; }
-.living-folio .mushaf-ribbon output { color:var(--muted); }
-.living-folio .mushaf-leaf { --leaf-ground:var(--panel); --leaf-rule:var(--muted); }
-.living-folio[data-theme=ivory] .mushaf-leaf { --leaf-ground:#fff8ec; --leaf-rule:#716956; }
+.living-folio[data-mode=read] .with-mushaf .folio-canvas>:is(.surah-dossier,.reading-pane) {display:none}
+.living-folio[data-mode=read] .with-mushaf .folio-canvas {padding:0;background:transparent;border:0}
+.living-folio[data-mode=read] .with-mushaf .mushaf-toolbar {
+  display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;
+  margin:0 auto 5px;width:100%;max-width:42rem;container-type:inline-size;
+}
+.living-folio .mushaf-toolbar .mushaf-pages {display:flex;align-items:center;gap:0;direction:rtl;margin:0;flex:1;justify-content:space-between}
+.living-folio .mushaf-toolbar .mushaf-pages :is(button,select) {
+  min-height:44px;min-block-size:44px;box-shadow:none;background:transparent;border:0;
+  padding:0 3px;color:var(--text);border-radius:8px;
+}
+.living-folio .mushaf-toolbar .mushaf-pages .mushaf-turn {min-width:44px;font:500 1.15rem/1 system-ui,sans-serif}
+.living-folio .mushaf-toolbar .mushaf-pages select {
+  font:600 .94rem Vazirmatn,sans-serif;min-width:0;max-width:10rem;padding:3px 6px;
+  text-align:center;background:var(--soft);color:var(--text);
+}
+.living-folio .mushaf-toolbar .mushaf-pages :disabled {opacity:.38}
+.living-folio .mushaf-switchbar {border-inline-start:1px solid var(--line);padding-inline-start:8px}
+.living-folio .mushaf-caption {display:flex;align-items:center;gap:6px;min-height:44px;cursor:pointer;margin:0;font-size:.86rem}
+.living-folio .mushaf-caption input {
+  appearance:none;position:relative;width:30px;height:18px;min-height:0;padding:0;flex:none;
+  margin:0;border:1px solid var(--muted);background:var(--panel);border-radius:12px;
+}
+.living-folio .mushaf-caption input::before {
+  content:"";position:absolute;inset-block-start:2px;inset-inline-start:2px;
+  width:12px;height:12px;border-radius:50%;background:var(--muted)
+}
+body.living-folio #reader .mushaf-caption input:checked {background:var(--accent);border-color:var(--accent)}
+.living-folio .mushaf-caption input:checked::before {inset-inline-start:14px;background:var(--on-action,#fff)}
+@container(max-width:435px) {
+  .living-folio .mushaf-pages :is([data-page-action=first],[data-page-action=last]) {display:none}
+}
+.living-folio[data-mode=read] .with-mushaf .mushaf-edition:not(:empty) {
+  display:block;color:var(--muted);text-align:center;overflow-wrap:anywhere;margin:0 auto 8px;
+}
+.living-folio[data-mode=read] .with-mushaf .mushaf-display {display:block;margin:10px 0}
+.living-folio .mushaf-display summary,.living-folio .mushaf-size {min-height:48px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.living-folio .mushaf-size input {min-width:0;max-width:100%}
+.living-folio .mushaf-ribbon {display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-block:8px}
+.living-folio .mushaf-ribbon output {color:var(--muted)}
+
+/* The folio uses a fine brass rule, a separate running head and folio number. */
+.living-folio .mushaf-leaf {
+  --vellum:var(--panel);--brass:#a57a38;--seal-ink:#70501f;
+  --arabic-face:"Scheherazade New","Amiri Quran",Amiri,serif;
+}
+.living-folio[data-theme=ivory] .mushaf-leaf {--vellum:#fffdf6}
+.living-folio.dark .mushaf-leaf {--brass:#c6a674;--seal-ink:#edd5a3}
 .living-folio[data-mode=read] .with-mushaf .mushaf-leaf {
-  display:block; container-type:inline-size; width:100%; max-width:42rem; margin:0 auto;
-  padding:5px clamp(7px,1.6vw,16px); background:var(--leaf-ground); border-inline:3px double var(--leaf-rule);
+  display:block;container-type:inline-size;box-sizing:border-box;width:100%;max-width:42rem;
+  margin:0 auto 12px;padding:0 clamp(10px,2.4vw,20px);background:var(--vellum);
+  border:1px solid var(--brass);border-radius:3px;box-shadow:inset 0 0 0 3px var(--vellum),inset 0 0 0 4px var(--line);
 }
 .living-folio .mushaf-running-head,.living-folio .mushaf-folio-number {
-  display:flex; justify-content:space-between; color:var(--muted); font:400 clamp(.61rem,2.2cqw,.9rem)/1.5 Vazirmatn,sans-serif;
+  display:flex;justify-content:center;align-items:center;gap:10px;color:var(--seal-ink);
+  font:500 clamp(.79rem,2.6cqw,1rem)/1.5 Vazirmatn,sans-serif;padding:9px 3px 6px;
 }
-.living-folio .mushaf-folio-number { justify-content:center; padding:5px; }
+.living-folio .mushaf-running-head [lang=ar] {font:600 clamp(1rem,3.8cqw,1.35rem)/1.4 Amiri,serif}
+.living-folio .mushaf-rule,.living-folio .mushaf-folio-number::before,.living-folio .mushaf-folio-number::after {
+  content:"";display:block;flex:1;block-size:1px;background:var(--brass);opacity:.55
+}
+.living-folio .mushaf-rule {position:relative}
+.living-folio .mushaf-rule::before {
+  content:"";position:absolute;top:-3px;left:calc(50% - 3px);width:7px;height:7px;
+  background:var(--brass);box-shadow:0 0 0 3px var(--vellum);transform:rotate(45deg);
+}
+.living-folio .mushaf-folio-number {padding:4px 4px 10px;direction:rtl;font-size:clamp(.95rem,3.2cqw,1.25rem)}
 .living-folio .mushaf-text {
-  direction:rtl; text-align:center; color:var(--quran,var(--text)); font-family:'Amiri Quran','Amiri',serif;
-  font-synthesis:none; letter-spacing:0; --leaf-type:calc(clamp(1rem,5cqw,2.1rem) * var(--mushaf-scale,1));
+  --leaf-type:calc(clamp(1.25rem,6.9cqw,2.95rem) * var(--mushaf-scale,1));
+  direction:rtl;text-align:center;color:var(--text);font-family:var(--arabic-face);
+  font-synthesis:none;letter-spacing:0;
 }
 .living-folio .mushaf-cartouche {
-  display:grid; grid-template-columns:1fr minmax(43%,auto) 1fr; align-items:center; justify-items:center;
-  margin:2.4cqw 0 .7cqw; padding:1px 2px; border:3px double var(--leaf-rule); text-align:center;
-  background-image:radial-gradient(ellipse at 0 50%,transparent 56%,var(--leaf-rule) 61%,transparent 68%),
-    radial-gradient(ellipse at 100% 50%,transparent 56%,var(--leaf-rule) 61%,transparent 68%);
-  background-size:3.2cqw 1.8cqw; color:var(--text);
+  display:grid;grid-template-columns:11% 1fr minmax(40%,auto) 1fr 11%;align-items:center;justify-items:center;
+  gap:1%;position:relative;margin:1.6cqw 0 2cqw;padding:4px 5px;
+  border:1px solid #aa853e;border-radius:4px;color:#ffe8b5;background:#113e48;
+  box-shadow:inset 0 0 0 2px #113e48,inset 0 0 0 3px #be9b57;
 }
-.living-folio .mushaf-surah-name { width:100%; border:1px solid var(--leaf-rule); border-radius:1.5em; background:var(--leaf-ground); font:400 calc(var(--leaf-type) * .93)/1.55 Amiri,serif; }
-.living-folio .mushaf-seal { min-width:2em; padding:0 .2em; background:var(--leaf-ground); border:1px solid var(--leaf-rule); border-radius:50%; font:400 calc(var(--leaf-type) * .56)/1.55 Amiri,serif; }
-.living-folio .mushaf-basmala { margin:.5cqw 0 1cqw; font-size:var(--leaf-type); line-height:1.85; }
-.living-folio .mushaf-lines { margin:0; font-size:var(--leaf-type); text-align:center; line-height:1.9; unicode-bidi:isolate; }
+.living-folio .mushaf-cartouche svg {width:100%;display:block}
+body.living-folio #reader .mushaf-surah-name {
+  width:100%;padding-inline:.25em;background:#fcf1d8;color:#153e41;font:700 clamp(1.25rem,6cqw,2.65rem)/1.8 Amiri,serif;
+  border:2px solid #dbb977;border-radius:50% / 100%;text-align:center;
+}
+.living-folio .mushaf-seal {font:400 clamp(.84rem,4cqw,1.6rem)/1.65 Amiri,serif}
+.living-folio .mushaf-basmala {margin:1cqw auto 3.2cqw;font:400 calc(var(--leaf-type)*1.12)/1.65 "Amiri Quran",Amiri,serif}
+.living-folio .mushaf-lines {margin:0;text-align:center;font-size:var(--leaf-type);line-height:1.8;unicode-bidi:isolate}
 .living-folio .research-workspace .mushaf-unit {
-  display:inline; border:0; background:transparent; box-shadow:none; color:inherit; padding:0; margin:0;
-  min-width:0; min-height:0; border-radius:2px; font:inherit; text-align:center; letter-spacing:0;
+  display:inline;border:0;background:transparent;box-shadow:none;color:inherit;padding:0;margin:0;
+  min-width:0;min-height:0;border-radius:2px;font:inherit;text-align:center;letter-spacing:0;
 }
-.living-folio .interlinear .mushaf-unit { display:inline-block; max-width:100%; vertical-align:top; margin-block:0 .45cqw; }
-.living-folio .interlinear .mushaf-verse-line { display:block; }
-.living-folio .mushaf-interlinear { display:none; }
+.living-folio .ruled .print-line {
+  display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;direction:rtl;
+  min-height:calc(11cqw * var(--mushaf-scale,1));line-height:1.52;
+}
+.living-folio .opening-leaf .print-line {min-height:calc(12.4cqw * var(--mushaf-scale,1))}
+.living-folio .ruled .print-line .mushaf-unit {
+  display:block;flex:0 0 auto;max-width:100%;font:inherit;word-spacing:inherit;
+  white-space:normal;overflow-wrap:anywhere;direction:rtl;
+}
+.living-folio .ruled .print-line.measuring {flex-wrap:nowrap}
+.living-folio .ruled .print-line.measuring .mushaf-unit {max-width:none;white-space:nowrap}
+.living-folio .interlinear .mushaf-lines .mushaf-unit {display:block;width:100%;padding:8px 0}
+.living-folio .interlinear .mushaf-lines .mushaf-unit+.mushaf-unit {border-block-start:1px solid var(--line)}
+.living-folio .interlinear .mushaf-verse-line {display:block}
+.living-folio .mushaf-interlinear {display:none}
 .living-folio .interlinear .mushaf-interlinear {
-  display:block; color:var(--muted); text-align:center; font:400 calc(clamp(.56rem,2.05cqw,.94rem) * var(--mushaf-scale,1))/1.55 Vazirmatn,Tahoma,sans-serif;
-  overflow-wrap:break-word; unicode-bidi:plaintext;
+  display:block;margin-top:5px;color:var(--muted);text-align:center;overflow-wrap:break-word;unicode-bidi:plaintext;
+  font:400 calc(clamp(.93rem,2.7cqw,1.15rem) * var(--mushaf-scale,1))/1.85 Vazirmatn,Tahoma,sans-serif;
 }
-.living-folio .interlinear .mushaf-unit>.mushaf-interlinear { width:0; min-width:100%; }
 .living-folio .mushaf-marker {
-  display:inline-grid; place-items:center; position:relative; vertical-align:.09em; width:1.6em; height:1.6em; margin-inline:.14em;
-  font:500 .56em/1 Amiri,serif; border:1px solid var(--leaf-rule); border-radius:50%; color:var(--text);
+  display:inline-grid;place-items:center;position:relative;vertical-align:middle;
+  width:1.7em;height:1.7em;margin-inline:.18em;word-spacing:0;
+  font:600 .52em/1 Amiri,serif;border:1px solid var(--brass);border-radius:50%;color:var(--seal-ink);
 }
-.living-folio .mushaf-marker::after { content:''; position:absolute; inset:-2px; border:1px solid var(--leaf-rule); border-radius:33%; transform:rotate(45deg); pointer-events:none; }
-.living-folio .mushaf-unit[aria-current=true] .mushaf-marker { border-color:var(--accent); color:var(--accent); }
-.living-folio .mushaf-unit:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.living-folio .mushaf-marker::after {
+  content:'';position:absolute;inset:-1.5px;border:1px solid var(--brass);border-radius:31%;transform:rotate(45deg);pointer-events:none;
+}
+body.living-folio #reader .mushaf-leaf .mushaf-unit {color:var(--text)!important;background:transparent!important}
+body.living-folio #reader .mushaf-leaf .mushaf-unit[aria-current=true] {color:var(--accent)!important;background:transparent!important}
+.living-folio .mushaf-unit[aria-current=true] .mushaf-marker {background:var(--accent);color:var(--on-action,#fff);border-color:var(--accent)}
+.living-folio .mushaf-unit:focus-visible,.living-folio .mushaf-toolbar :focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+@media(hover:hover) {
+  .living-folio .mushaf-leaf .mushaf-unit:hover {text-decoration:underline;text-underline-offset:.35em}
+  .living-folio .mushaf-pages button:enabled:hover {background:var(--soft)}
+}
+@media print {
+  .living-folio[data-mode=read] .with-mushaf .mushaf-toolbar {display:none}
+}
+
+.living-folio .mushaf-family {display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0}
+.living-folio .mushaf-family select {min-height:44px;background:var(--panel);color:var(--text)}
+.living-folio .mushaf-leaf[data-face=amiri] {--arabic-face:"Amiri Quran",Amiri,serif}
+.living-folio .mushaf-leaf[data-face=amiri] .mushaf-text {--leaf-type:calc(clamp(1.1rem,5.9cqw,2.4rem) * var(--mushaf-scale,1))}
+.living-folio .mushaf-leaf[data-face=amiri] .print-line {line-height:1.88}
+.living-folio .mushaf-leaf[data-face=amiri] .mushaf-marker {font-size:.59em}
+
+body.android-adaptive.living-folio .mushaf-toolbar .mushaf-focus {
+  display:grid;place-items:center;min-width:44px;min-height:44px;padding:0;
+  color:var(--accent)!important;background:none!important;box-shadow:none;border:0;
+}
+body.android-adaptive.mushaf-only :is(.adaptive-header,.adaptive-dock,.adaptive-tools) {display:none!important}
+html[dir] body.android-adaptive.mushaf-only main {
+  bottom:0;scroll-padding-top:4px;padding-block:env(safe-area-inset-top,0px) calc(12px + env(safe-area-inset-bottom,0px));
+}
+body.android-adaptive.mushaf-only .with-mushaf .mushaf-toolbar {margin-top:0}
+@container(max-width:350px) {
+  .living-folio .mushaf-toolbar .mushaf-pages select {padding:2px;max-width:28cqw;font-size:.81rem}
+  .living-folio .mushaf-switchbar {padding-inline-start:5px}
+  .living-folio .mushaf-caption {gap:4px;font-size:.8rem}
+}
+
+.living-folio .flow-type .mushaf-lines {line-height:1.95;text-align:justify;text-align-last:center}
+.living-folio .flow-type .mushaf-unit {white-space:normal;overflow-wrap:break-word}
+body.android-adaptive.mushaf-only .with-mushaf :is(.mushaf-formats,.mushaf-display,.verse-inspector) {display:none!important}
+body.android-adaptive.mushaf-only .with-mushaf .mushaf-toolbar {
+  position:sticky;top:0;z-index:5;background:var(--bg);padding-block:3px;
+}
+body.android-adaptive.mushaf-only .with-mushaf .mushaf-leaf {margin-block-end:0}

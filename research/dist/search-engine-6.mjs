@@ -1,5 +1,5 @@
 import {catalogs, interfaceLocale, msg, uiAttr, uiText} from './i18n.mjs';
-import {normalize} from './research-core.mjs';
+import {searchText as normalize} from './research-core.mjs';
 
 export const SAVED_SEARCHES_KEY = 'mansour-saved-searches-v1';
 const MAX_SAVED = 30;

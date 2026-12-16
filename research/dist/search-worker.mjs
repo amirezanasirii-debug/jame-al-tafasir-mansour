@@ -1,18 +1,27 @@
 import init from './vendor/sqlite.mjs';
-import {normalize} from './research-core.mjs';
+import {searchText} from './research-core.mjs';
 
 const sqlite = init();
 let cache;
 function openCache() {
   return new Promise(resolve => {
-    const req = indexedDB.open('mansour-fts-v1', 1);
-    req.onupgradeneeded = () => req.result.createObjectStore('volumes');
+    const req = indexedDB.open('mansour-fts-v1', 2);
+    // Only cached indexes are rebuilt. Never touch notes or the original books.
+    req.onupgradeneeded = () => {
+      if(req.result.objectStoreNames.contains('volumes')) req.transaction.objectStore('volumes').clear();
+      else req.result.createObjectStore('volumes');
+    };
+    req.onblocked = () => resolve(null);
     req.onerror = () => resolve(null);
-    req.onsuccess = () => resolve(req.result);
+    req.onsuccess = () => {
+      const db=req.result;
+      db.onversionchange=()=>db.close();
+      resolve(db);
+    };
   });
 }
 async function cached(key, value) {
-  const store = await (cache ||= openCache());
+  const store = await (cache ||= openCache().catch(()=>null));
   if (!store) return;
   return new Promise(resolve => {
     const tx = store.transaction('volumes', value ? 'readwrite' : 'readonly');
@@ -20,7 +29,7 @@ async function cached(key, value) {
     const req = value ? table.put(value, key) : table.get(key);
     tx.oncomplete = () => resolve(req.result);
     tx.onerror = tx.onabort = () => resolve();
-  });
+  }).catch(()=>undefined);
 }
 async function fetchData(path, gzip = false) {
   const response = await fetch(path);
@@ -33,7 +42,7 @@ async function index(db, part) {
   const statement = db.prepare('INSERT INTO docs VALUES(?,?,?)');
   const insert = (ref, original) => {
     if (!original) return;
-    statement.bind([normalize(original), JSON.stringify(ref), original]).stepReset();
+    statement.bind([searchText(original), JSON.stringify(ref), original]).stepReset();
   };
   try {
     if (part.type === 'quran') {

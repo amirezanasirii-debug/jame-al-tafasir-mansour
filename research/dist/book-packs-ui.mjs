@@ -1,14 +1,13 @@
 import {localizedNumber, msg, uiText} from './i18n.mjs';
 export function createPackManager({load,fa,toast,openView}){
  const $=id=>document.getElementById(id);
- let catalog={packs:[]},downloads={packs:[]},status={packs:[],busy:false},choosing=false;
+ let catalog={packs:[]},status={packs:[],busy:false},choosing=false;
  const parse=value=>typeof value==='string'?JSON.parse(value):value;
  const importButtons=()=>document.querySelectorAll('[data-import-pack]');
  function updateButtons(){for(const button of importButtons())button.disabled=choosing||status.busy||!window.MansourBooks;}
- function link(title,url){const a=document.createElement('a');a.className='pack-download';uiText(a, title);a.href=url;a.rel='noopener noreferrer';return a;}
  async function refresh(){
   try{
-   [catalog,downloads]=await Promise.all([load('full-books/packs.json'),load('library-downloads.json')]);
+   catalog=await load('full-books/packs.json');
    if(window.MansourBooks)status=parse(await Promise.resolve(window.MansourBooks.getInstalledPacks()));
    render();return status;
   }catch(e){uiText($('packs-summary'), msg("book-packs-ui.cannot_read_pack_status_try_refresh_status"));updateButtons();throw e;}
@@ -27,7 +26,6 @@ export function createPackManager({load,fa,toast,openView}){
   uiText($('packs-summary'), (window.MansourBooks ? msg("book-packs-ui.0_of_1_packs_imported", localizedNumber(installed.size), localizedNumber(catalog.packs.length)) : msg("book-packs-ui.download_packs_in_a_browser_then_import")));
   uiText($('library-pack-status'), (window.MansourBooks ? msg("book-packs-ui.0_of_1_book_packs_available_locally", localizedNumber(installed.size), localizedNumber(catalog.packs.length)) : msg("book-packs-ui.download_book_packs_and_import_them_in")));
   $('packs-release').replaceChildren();
-  if(downloads.releaseUrl)$('packs-release').append(link(msg('book-packs-ui.all_library_downloads_on_github'),downloads.releaseUrl));
   $('pack-list').replaceChildren();
   for(const pack of catalog.packs){
    const card=document.createElement('article');card.className='source-card pack-card';
@@ -36,8 +34,6 @@ export function createPackManager({load,fa,toast,openView}){
    const state=document.createElement('strong');uiText(state, (installed.has(pack.id) ? msg("book-packs-ui.installed_and_ready") : msg("book-packs-ui.import_required")));
    const file=document.createElement('p');uiText(file, pack.file);file.dir='ltr';file.className='pack-filename';
    const actions=document.createElement('div');actions.className='pack-actions';
-   const download=downloads.packs.find(p=>p.file===pack.file);
-   if(download)actions.append(link(msg('book-packs-ui.download_this_pack'),download.url));
    if(!installed.has(pack.id)){
     const pick=document.createElement('button');uiText(pick, msg("book-packs-ui.choose_downloaded_zip"));pick.dataset.importPack='';pick.onclick=importPack;actions.append(pick);
    }

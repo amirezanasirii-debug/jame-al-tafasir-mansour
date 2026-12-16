@@ -35,31 +35,15 @@ import android.window.OnBackInvokedDispatcher;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
-import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public final class MainActivity extends Activity {
     private static final String APP_HOST = "app.jame.invalid";
     private static final Pattern CHROME_VERSION = Pattern.compile("Chrome/(\\d+)");
-    private static final Set<String> ALLOWED_EXTERNAL_URLS = new HashSet<>(Arrays.asList(
-            "https://tanzil.net",
-            "https://tanzil.net/docs/quran_metadata",
-            "https://quranenc.com/fa/browse/persian_ih",
-            "https://quranenc.com/ar/browse/arabic_moyassar",
-            "https://github.com/amirezanasirii-debug/jame-al-tafasir-mansour/releases/tag/research-v2.8.0-preview.2",
-            "https://github.com/amirezanasirii-debug/jame-al-tafasir-mansour/releases/download/research-v2.8.0-preview.2/Mansour-Books-001-1548d5a15670.zip",
-            "https://github.com/amirezanasirii-debug/jame-al-tafasir-mansour/releases/download/research-v2.8.0-preview.2/Mansour-Books-002-adcbf09fb3ce.zip",
-            "https://github.com/amirezanasirii-debug/jame-al-tafasir-mansour/releases/download/research-v2.8.0-preview.2/Mansour-Books-003-cbd8461f09e1.zip",
-            "https://github.com/amirezanasirii-debug/jame-al-tafasir-mansour/releases/download/research-v2.8.0-preview.2/Mansour-Books-004-5817f992c773.zip",
-            "https://github.com/amirezanasirii-debug/jame-al-tafasir-mansour/releases/download/research-v2.8.0-preview.2/Mansour-Books-005-7d0dc35c5b52.zip",
-            "https://github.com/amirezanasirii-debug/jame-al-tafasir-mansour/releases/download/research-v2.8.0-preview.2/Mansour-Books-006-44ac9aa612b7.zip"
-    ));
 
     private WebView webView;
     private BookPackStore bookPacks;
@@ -202,18 +186,6 @@ public final class MainActivity extends Activity {
                     return false;
                 }
 
-                boolean isAllowedSource = ALLOWED_EXTERNAL_URLS.contains(uri.toString());
-                if (request.isForMainFrame() && isAllowedSource) {
-                    try {
-                        startActivity(new Intent(Intent.ACTION_VIEW, uri));
-                    } catch (RuntimeException exception) {
-                        Toast.makeText(
-                                MainActivity.this,
-                                localizedString(R.string.browser_missing),
-                                Toast.LENGTH_SHORT
-                        ).show();
-                    }
-                }
                 return true;
             }
 

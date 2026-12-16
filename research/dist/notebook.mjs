@@ -1,3 +1,5 @@
+import {renderDocument} from './research-document.mjs';
+import {setupNotebookTools} from './notebook-tools.mjs';
 import {authoredLabel, joinText, msg, uiAttr, uiMarkup, uiText} from './i18n.mjs';
 import {matches} from './research-core.mjs';
 export const NOTEBOOK_KEY='mansour-notebook-v1';
@@ -34,7 +36,22 @@ export function createNotebook({host,toast,download,legacyNotes}){
  <div class="nb-layout"><aside class="nb-sidebar"><label for="nb-search">جست‌وجو در دفتر</label><input id="nb-search" type="search" placeholder="عنوان، متن یا برچسب…"><div class="nb-filters" role="group" aria-label="نمایش یادداشت‌ها"><button data-filter="all">همه</button><button data-filter="starred">نشان‌شده</button><button data-filter="archived">بایگانی</button><button data-filter="trash">سطل زباله</button></div><p id="nb-count" class="footnote"></p><div id="nb-list"></div></aside>
  <div class="nb-paper"><div id="nb-empty"><h3>هر پژوهش، از یک یادداشت شروع می‌شود.</h3><p>یک یادداشت تازه بساز یا یادداشت‌های آیات را به دفتر بیاور.</p></div><div id="nb-editor" hidden><label for="nb-title">عنوان یادداشت</label><input id="nb-title" dir="auto" maxlength="200" placeholder="عنوانی برای این اندیشه…"><label for="nb-tags">برچسب‌ها</label><input id="nb-tags" maxlength="500" placeholder="تفسیر، پژوهش، مطالعه"><div class="nb-format"><button data-wrap="**">پررنگ</button><button data-wrap="*">تأکید</button><button data-prefix="## ">عنوان</button><button data-prefix="- ">فهرست</button><button id="nb-preview-toggle" aria-pressed="false">نمای مطالعه</button></div><label for="nb-text" class="visually-hidden">متن یادداشت</label><textarea id="nb-text" dir="auto" maxlength="100000" placeholder="از اینجا بنویس…" spellcheck="false"></textarea><div id="nb-preview" dir="auto" hidden></div><div class="nb-meta"><span id="nb-save" role="status"></span><span id="nb-words"></span></div><div class="nb-tools"><button id="nb-star">نشان کردن</button><button id="nb-archive">بایگانی</button><button id="nb-trash">انتقال به سطل زباله</button><button id="nb-restore" hidden>بازیابی</button><button id="nb-delete" hidden>حذف همیشگی</button></div></div></div></div>`);
  const $=id=>host.querySelector('#'+id),current=()=>model.notes.find(n=>n.id===selected);
- try{const saved=localStorage.getItem(NOTEBOOK_KEY);if(saved)model=validateNotebook(JSON.parse(saved));committed=saved;}catch{host.replaceChildren(Object.assign(document.createElement('p'),{textContent:'دفتر ذخیره‌شده خوانده نشد. برای جلوگیری از بازنویسی، ویرایش غیرفعال است؛ نسخهٔ ذخیره‌شده را پشتیبان بگیرید.'}));return;}
+ try{
+   committed=localStorage.getItem(NOTEBOOK_KEY);
+   if(committed!==null)model=validateNotebook(JSON.parse(committed));
+ }catch{
+   const alert=document.createElement('p');
+   alert.setAttribute('role','alert');uiText(alert,msg('recovery.notebookBlocked'));
+   host.replaceChildren(alert);
+   if(typeof committed==='string'){
+     const backup=document.createElement('button');
+     backup.type='button';backup.id='nb-recovery';
+     uiText(backup,msg('recovery.rawBackup'));
+     backup.onclick=()=>download('mansour-notebook-recovery.txt',committed,'text/plain;charset=utf-8');
+     host.append(backup);
+   }
+   return;
+ }
  function save(candidate=model){clearTimeout(timer);try{if(localStorage.getItem(NOTEBOOK_KEY)!==committed){dirty=true;uiText($('nb-save'), msg("notebook.concurrent_change_back_up_the_notebook_to"));return false}const payload=JSON.stringify(candidate);localStorage.setItem(NOTEBOOK_KEY,payload);model=candidate;committed=payload;dirty=false;uiText($('nb-save'), msg("notebook.saved_on_this_device"));return true;}catch{dirty=true;uiText($('nb-save'), msg("notebook.save_failed_back_up_your_notebook"));toast(msg("notebook.storage_is_full_export_a_notebook_backup"));return false;}}
  function list(){
   const query=$('nb-search').value,rows=model.notes.filter(n=>(filter==='trash'?n.trashed:!n.trashed&&(filter==='archived'?n.archived:!n.archived&&(filter!=='starred'||n.starred)))&&matches(n.title+' '+n.text+' '+n.tags,query)).sort((a,b)=>Number(b.starred)-Number(a.starred)||Date.parse(b.updatedAt)-Date.parse(a.updatedAt));
@@ -64,9 +81,9 @@ export function createNotebook({host,toast,download,legacyNotes}){
      else {const n=model.notes.find(n=>!n.trashed&&n.title===token);if(n)add(token,()=>open(n.id))}
    }
  }
- function preview(){const text=$('nb-text').value;noteLinks(text);uiText($('nb-words'), joinText((text.trim()?text.trim().split(/\s+/).length:0).toLocaleString('fa-IR'), " ", msg("notebook.words")));$('nb-preview').replaceChildren();for(const line of text.split('\n')){const heading=/^(#{1,3})\s+(.*)$/.exec(line),p=document.createElement(heading?'h'+(heading[1].length+1):'p');const body=heading?heading[2]:line.replace(/^- /,'• ')||'\u00a0';for(const part of body.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g)){if(part.startsWith('**')&&part.endsWith('**')){const b=document.createElement('strong');uiText(b, part.slice(2,-2));p.append(b);}else if(part.startsWith('*')&&part.endsWith('*')){const e=document.createElement('em');uiText(e, part.slice(1,-1));p.append(e);}else p.append(document.createTextNode(part));}$('nb-preview').append(p);}}
- function open(id){if(dirty&&!save())return;selected=id;if(id){try{localStorage.setItem('mansour-active-note',id)}catch{}}const n=current();$('nb-empty').hidden=!!n;$('nb-editor').hidden=!n;if(!n){list();return;}$('nb-title').value=n.title;$('nb-text').value=n.text;$('nb-tags').value=n.tags;for(const f of ['nb-title','nb-text','nb-tags'])$(f).readOnly=n.trashed;uiText($('nb-star'), (n.starred ? msg("notebook.remove_star") : msg("notebook.star")));uiText($('nb-archive'), (n.archived ? msg("notebook.unarchive") : msg("notebook.archive")));for(const f of ['nb-star','nb-archive','nb-trash'])$(f).hidden=n.trashed;for(const f of ['nb-restore','nb-delete'])$(f).hidden=!n.trashed;host.querySelectorAll('[data-wrap],[data-prefix]').forEach(b=>b.disabled=n.trashed);uiText($('nb-save'), (dirty ? msg("notebook.unsaved_make_a_backup") : msg("notebook.saved_on_this_device_alt")));preview();list();}
- function edit(){const n=current();if(!n||n.trashed)return;Object.assign(n,{title:$('nb-title').value,text:$('nb-text').value,tags:$('nb-tags').value,updatedAt:new Date().toISOString()});dirty=true;uiText($('nb-save'), msg("notebook.saving"));clearTimeout(timer);timer=setTimeout(save,350);preview();list();}
+ function preview(){const text=$('nb-text').value;noteLinks(text);uiText($('nb-words'), joinText((text.trim()?text.trim().split(/\s+/).length:0).toLocaleString('fa-IR'), " ", msg("notebook.words")));renderDocument($('nb-preview'),text);}
+ function open(id){if(dirty&&!save())return;selected=id;if(id){try{localStorage.setItem('mansour-active-note',id)}catch{}}const n=current();$('nb-empty').hidden=!!n;$('nb-editor').hidden=!n;if(!n){list();return;}$('nb-title').value=n.title;$('nb-text').value=n.text;$('nb-tags').value=n.tags;for(const f of ['nb-title','nb-text','nb-tags'])$(f).readOnly=n.trashed;uiText($('nb-star'), (n.starred ? msg("notebook.remove_star") : msg("notebook.star")));uiText($('nb-archive'), (n.archived ? msg("notebook.unarchive") : msg("notebook.archive")));for(const f of ['nb-star','nb-archive','nb-trash'])$(f).hidden=n.trashed;for(const f of ['nb-restore','nb-delete'])$(f).hidden=!n.trashed;host.querySelectorAll('[data-wrap],[data-prefix]').forEach(b=>b.disabled=n.trashed);uiText($('nb-save'), (dirty ? msg("notebook.unsaved_make_a_backup") : msg("notebook.saved_on_this_device_alt")));preview();list();host.dispatchEvent(new Event('mansour-note-open'));}
+ function edit(){const n=current();if(!n||n.trashed)return;if($('nb-text').value.length>100000){$('nb-text').value=n.text;toast(msg('editor.tooLong'));return;}Object.assign(n,{title:$('nb-title').value,text:$('nb-text').value,tags:$('nb-tags').value,updatedAt:new Date().toISOString()});dirty=true;uiText($('nb-save'), msg("notebook.saving"));clearTimeout(timer);timer=setTimeout(save,350);preview();list();}
  function newNote(){if(dirty&&!save())return;const n={id:crypto.randomUUID(),title:'',text:'',tags:'',updatedAt:new Date().toISOString(),starred:false,archived:false,trashed:false};if(!save({...model,notes:[...model.notes,n]}))return;filter='all';$('nb-search').value='';open(n.id);$('nb-preview').hidden=true;$('nb-text').hidden=false;$('nb-preview-toggle').setAttribute('aria-pressed','false');$('nb-title').focus();return n.id;}
  $('nb-new').onclick=newNote;
  for(const id of ['nb-title','nb-text','nb-tags'])$(id).addEventListener('input',edit);
@@ -82,6 +99,7 @@ export function createNotebook({host,toast,download,legacyNotes}){
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&dirty)save();});window.addEventListener('beforeunload',e=>{if(dirty&&!save()){e.preventDefault();e.returnValue='';}});
  const last=model.notes.find(n=>!n.trashed&&n.id===localStorage.getItem('mansour-active-note'));
  open(last?.id||model.notes.find(n=>!n.trashed)?.id);
+ setupNotebookTools(host,{toast});
  return {
    newNote,
    cited:(s,v)=>model.notes.filter(n=>!n.trashed&&n.citation?.surah===s&&n.citation.verse===v),

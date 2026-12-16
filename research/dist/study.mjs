@@ -55,12 +55,54 @@ export function setupStudy({content,preferences:p,remember,selected,go,view,load
   window.jameBack=back;
   button(bar,msg("research.home"),()=>view('home'));button(bar,msg("study.back"),back);button(bar,msg("study.choose_surah_and_verse"),openJump);const appearance=document.createElement('dialog');appearance.className='verse-dialog';uiAttr(appearance, 'aria-label', msg("study.quick_reading_settings"));document.body.append(appearance);
   const openAppearance=()=>{appearance.replaceChildren();const h=document.createElement('h2');uiText(h, msg("study.quick_reading_settings"));appearance.append(h);
-    const themes=document.createElement('div');themes.className='quick-themes';appearance.append(themes);
-    for(const id of ['ivory','sepia','midnight','amoled','high-contrast']){const source=document.querySelector('[data-choice="'+id+'"]');button(themes,source.textContent,()=>source.click())}
-    for(const [key,label] of [['qSize','قرآن'],['tSize','ترجمه'],['bSize','تفسیر']]){const wrap=document.createElement('label'),slider=document.createElement('input');slider.type='range';slider.min=12;slider.max=50;slider.value=$(key).value;uiText(wrap,authoredLabel(label));wrap.append(slider);appearance.append(wrap);slider.oninput=()=>{$(key).value=slider.value;$(key).onchange()}}
+    appearance.classList.add('reading-options');
+    const group=title=>{
+      const section=document.createElement('fieldset');
+      const legend=document.createElement('legend');
+      legend.textContent=title;
+      section.append(legend);appearance.append(section);
+      return section;
+    };
+    const headings=({ar:['المظهر','حجم الخط','المصحف'],en:['Appearance','Text size','Mushaf']})[document.documentElement.lang]||['رنگ و پوسته','اندازهٔ نوشته‌ها','مصحف صفحه‌ای'];
+    const themes=group(headings[0]);themes.className='quick-themes';
+    for(const id of ['ivory','sepia','midnight','amoled','high-contrast']){const source=document.querySelector('[data-choice="'+id+'"]');const choice=button(themes,source.textContent,()=>{
+      source.click();
+      for(const other of themes.querySelectorAll('button'))other.setAttribute('aria-pressed',String(other===choice));
+    });
+    choice.setAttribute('aria-pressed',String(document.body.dataset.theme===id))}
+    const sizes=group(headings[1]);
+    for(const [key,label] of [['qSize','قرآن'],['tSize','ترجمه'],['bSize','تفسیر']]){const wrap=document.createElement('label'),slider=document.createElement('input');slider.type='range';slider.min=12;slider.max=50;slider.value=$(key).value;uiText(wrap,authoredLabel(label));wrap.append(slider);sizes.append(wrap);slider.oninput=()=>{$(key).value=slider.value;$(key).onchange()}}
+    const paperScale=document.querySelector('.mushaf-size input');
+    if(paperScale){
+      const pageOptions=group(headings[2]);
+      const mirror=(selector,parent)=>{
+        const source=document.querySelector(selector);
+        const label=document.createElement('label');
+        const text=document.createElement('span');
+        text.textContent=source.querySelector('span').textContent;
+        const input=source.querySelector('input');
+        const proxy=input.cloneNode();
+        proxy.value=input.value;proxy.checked=input.checked;
+        proxy.oninput=()=>{input.value=proxy.value;input.checked=proxy.checked;input.dispatchEvent(new Event('input'))};
+        proxy.onchange=()=>input.dispatchEvent(new Event('change'));
+        label.append(text,proxy);parent.append(label);
+      };
+      mirror('.mushaf-size',pageOptions);
+      mirror('.mushaf-caption',pageOptions);
+      const originalFamily=document.querySelector('.mushaf-family select');
+      if(originalFamily){
+        const label=document.createElement('label');
+        uiText(label,msg('mushaf.typeface'));
+        const choice=originalFamily.cloneNode(true);
+        choice.value=originalFamily.value;
+        choice.onchange=()=>{originalFamily.value=choice.value;originalFamily.dispatchEvent(new Event('change'))};
+        label.append(choice);pageOptions.append(label);
+      }
+    }
     const sample=document.createElement('p');sample.className='stream-arabic';sample.lang='ar';uiText(sample, selected().text_original);appearance.append(sample);
-    button(appearance,msg("study.large_text"),()=>{for(const [i,key] of ['qSize','tSize','bSize'].entries()){const slider=appearance.querySelectorAll('input')[i];slider.value=i===0?40:26;slider.oninput()}});
-    button(appearance,msg("study.done"),()=>appearance.close());appearance.showModal()};
+    button(appearance,msg("study.large_text"),()=>{for(const [i,key] of ['qSize','tSize','bSize'].entries()){const slider=sizes.querySelectorAll('input')[i];slider.value=i===0?40:26;slider.oninput()}});
+    button(appearance,msg("study.done"),()=>appearance.close()).className='primary';
+    appearance.showModal();appearance.scrollTop=0};
   button(bar,'Aa',openAppearance);
   const old=$('surah').closest('.reader-toolbar');for(const field of old.querySelectorAll('label,#go-page'))field.hidden=true;
   const updateRange=()=>{const r=p.studyRange;for(const row of $('verse-stream').children){const a=content.ayahs[+row.dataset.ayah-1];row.classList.toggle('study-range',!!a&&a.surah_id===r?.[0]&&a.number>=r[1]&&a.number<=r[2])}};
@@ -105,7 +147,7 @@ export function setupStudy({content,preferences:p,remember,selected,go,view,load
   button($('reader').querySelector('.reader-actions'),msg("study.verse_image_card"),async()=>{try{const a=selected();await document.fonts.ready;const canvas=document.createElement('canvas');canvas.width=1080;const c=canvas.getContext('2d');c.font='44px Amiri,serif';let lines=[],line='';
     for(const token of a.text_original.split(' ')){if(line&&c.measureText(line+' '+token).width>900){lines.push(line);line=''}line+=(line?' ':'')+token}lines.push(line);canvas.height=260+lines.length*100;c.fillStyle=getComputedStyle(document.body).getPropertyValue('--panel');c.fillRect(0,0,canvas.width,canvas.height);c.fillStyle=getComputedStyle(document.body).color;c.direction='rtl';c.textAlign='center';c.font='44px Amiri,serif';lines.forEach((l,i)=>c.fillText(l,540,120+100*i));c.font='30px Vazirmatn,sans-serif';c.fillText(content.surahs[a.surah_id-1].name_ar+' · '+fa(a.number)+' | منصور',540,canvas.height-60);await saveBinary('mansour-ayah.png',await new Promise(ok=>canvas.toBlob(ok)))}catch(e){toast(e.message)}});
   document.addEventListener('keydown',e=>{if(e.defaultPrevented||document.querySelector('dialog[open]'))return;
-    const k=e.key.toLowerCase();const actions=e.ctrlKey?{g:openJump,h:()=>view('home'),n:()=>{view('notebook');$('nb-new').click()},b:()=>$('bookmark').click(),...(e.shiftKey&&!$('notebook').hidden&&!$('nb-editor').hidden?{e:()=>word.click()}:{})}:e.altKey?{arrowright:()=>$('prev').click(),arrowleft:()=>$('next').click()}:{f4:openJump};
+    const k=e.key.toLowerCase();const actions=e.ctrlKey?{g:openJump,h:()=>view('home'),n:()=>{view('notebook');$('nb-new')?.click()},b:()=>$('bookmark').click(),...(e.shiftKey&&!$('notebook').hidden&&!$('nb-editor').hidden?{e:()=>word.click()}:{})}:e.altKey?{arrowright:()=>$('prev').click(),arrowleft:()=>$('next').click()}:{f4:openJump};
     if(actions[k]){e.preventDefault();actions[k]()}});
   const openSearch=()=>{view('library');$('fts-panel').open=true;$('fts-panel').querySelector('input').focus()};
   button($('home').querySelector('.welcome-actions'),msg("study.search_source_texts"),openSearch).dataset.command='source-search';

@@ -33,3 +33,18 @@ dist/*
 !dist/orbit-navigation.css
 
 !dist/mushaf-page.css
+
+!dist/notebook-tools.css
+
+!dist/najm/
+
+!dist/evidence/
+
+!dist/research-court.css
+!dist/noor-corpus/
+!dist/platform-reading.css
+dist/noor-corpus/rejected/
+__pycache__/
+*.pyc
+
+!dist/concordance.json

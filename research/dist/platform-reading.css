@@ -1,0 +1,230 @@
+/* Mansour Living Folio: platform-specific chrome, existing data and themes retained. */
+body.living-folio {
+  --pro-radius: 12px;
+  background:var(--bg); color:var(--text);
+  --ds3-bg:var(--bg); --ds3-surface:var(--panel); --ds3-accent:var(--accent);
+  --ds3-text:var(--text); --ds3-muted:var(--muted); --ds3-line:var(--line);
+  --pro-shadow: 0 6px 24px #172b2410;
+  --orbit-surface: var(--panel);
+  --orbit-ink: var(--text);
+  --orbit-muted: var(--muted);
+  --orbit-primary: var(--accent);
+  --orbit-rule: var(--line);
+}
+body.living-folio[data-theme="ivory"] {
+  --bg: #fbf8f3; --panel: #fff; --soft: #f2ebe0;
+  --text: #16231f; --ink: #16231f; --muted: #4e5e57;
+  --accent: #0f5143; --gold: #9a6814; --line: #e3d9c8;
+}
+.living-folio .topbar { gap: 8px; background: var(--bg); }
+.living-folio .topbar h1 { font-size: clamp(16px,1.4vw,21px); line-height: 1.6; }
+.living-folio :is(.folio-canvas,.source-card,.open-folio) { border-radius: var(--pro-radius); }
+.living-folio .source-card { box-shadow: none; }
+.living-folio .mushaf-leaf { box-shadow: var(--pro-shadow); }
+.living-folio :is(.mushaf-pages,.reading-formats,.mushaf-formats) { gap: 6px; }
+.living-folio :is(.reader-toolbar,.reading-formats,.tabs) { min-inline-size: 0; }
+.living-folio :is(.topbar,.reader-toolbar,.tabs,.orbit-bottom) :is(button,select):focus-visible {
+  outline: 3px solid var(--accent); outline-offset: 3px;
+}
+@media (min-width:1100px) {
+  body.living-folio:not(.android-adaptive)[data-theme="ivory"] {
+    --bg:#eef2f6; --panel:#fff; --soft:#f7f9fc; --text:#111c28; --ink:#111c28;
+    --muted:#4a5968; --accent:#163a5f; --gold:#9a6b16; --line:#d5dde6;
+    --pro-radius:10px;
+  }
+  body.living-folio:not(.android-adaptive)[data-theme="midnight"] {
+    --bg:#11151c; --panel:#19202b; --soft:#151b24; --text:#edf2f7; --ink:#edf2f7;
+    --muted:#9aa8b8; --accent:#7cc4fa; --gold:#e5b95c; --line:#293445;
+  }
+  .living-folio:not(.android-adaptive) .research-workspace .study-grid {
+    gap:16px; grid-template-columns:minmax(110px,.24fr) minmax(0,1.25fr) minmax(300px,var(--dock-width,.8fr));
+  }
+  .living-folio:not(.android-adaptive) .research-workspace .research-card {
+    border:1px solid var(--line); border-radius:10px; background:var(--panel);
+  }
+  .living-folio:not(.android-adaptive) .folio-spine {
+    padding-inline:12px; border-inline-end:1px solid var(--line);
+  }
+  .living-folio:not(.android-adaptive) .research-card .tabs {
+    background:var(--soft); border-radius:8px; padding:6px;
+  }
+  .living-folio:not(.android-adaptive) .research-card .tabs button { border-radius:8px; }
+  .living-folio:not(.android-adaptive) #surah-profile { padding:8px 14px; }
+  .living-folio:not(.android-adaptive) .with-mushaf .mushaf-leaf { max-inline-size:38rem; }
+  .living-folio:not(.android-adaptive) .open-folio { padding:28px; }
+}
+@media (max-width:759px) {
+  body.living-folio { --pro-radius:24px; }
+  .living-folio .topbar { padding-block:8px; }
+  .living-folio .topbar :is(button,select) { min-block-size:48px; }
+  .living-folio .topbar h1 { font-size:16px; }
+  .living-folio #surah-profile { padding:8px 14px; margin-block:8px; border-radius:16px; }
+  .living-folio #surah-profile summary { min-block-size:48px; display:flex; align-items:center; }
+  .living-folio .mushaf-pages { margin-block:8px; }
+  .living-folio .mushaf-pages :is(button,select) { min-block-size:48px; }
+  .living-folio .orbit-bottom {
+    inset-inline:10px; bottom:max(10px,env(safe-area-inset-bottom)); width:auto;
+    min-height:72px; border:1px solid var(--line); border-radius:36px;
+    padding:6px 8px; background:var(--panel); box-shadow:0 6px 28px #172b2420;
+  }
+  .living-folio .orbit-bottom-item { min-height:56px; border-radius:28px; font-size:12px; }
+  .living-folio .orbit-bottom-item svg { width:22px; height:22px; }
+  body.android-adaptive .orbit-bottom {
+    position:static; width:calc(100% - 20px); margin:6px 10px max(10px,env(safe-area-inset-bottom));
+  }
+  .living-folio .open-folio { padding:18px; }
+  .living-folio .open-folio h2 { font-size:30px; }
+  .living-folio .research-card .tabs button { min-block-size:48px; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .living-folio :is(.topbar,.orbit-bottom,.tabs) button {
+    transition:background-color 160ms ease-out,border-color 160ms ease-out,color 160ms ease-out;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .living-folio :is(.topbar,.orbit-bottom,.tabs) button { transition:none; }
+}
+/* Never animate, scale or respell scripture to decorate the interface. */
+.living-folio :is(.quran-text,.mush-passage,.arabic,.ayah-seal,.mushaf-unit,.stream-arabic) {
+  animation:none!important; transition:none!important; transform:none!important; letter-spacing:0;
+}
+@media print {
+  .living-folio .orbit-bottom { display:none!important; }
+  .living-folio .mushaf-leaf { box-shadow:none; }
+}
+
+/* A single colour source for the active folio and the native WebView. */
+body.living-folio {
+  --folio-ink:var(--text); --folio-paper:var(--panel); --folio-rule:var(--line);
+  --folio-link:var(--accent); --on-action:white; --ink:var(--text);
+  --ds3-ink:var(--text); --ds3-surface:var(--panel);
+}
+body.living-folio:is(.dark,[data-theme=night],[data-theme=contrast],[data-theme=midnight],[data-theme=amoled]) {
+  --on-action:#0b211c; color-scheme:dark;
+}
+body.living-folio.dark:not([data-theme=contrast],[data-theme=amoled],[data-theme=midnight]) {
+  --bg:#0e1e1a; --text:#f3f5ef; --muted:#bdcfc6; --accent:#98dec0;
+  --panel:#192e28; --soft:#233f36; --line:#426155; --gold:#f0d496;
+}
+body.living-folio #quran-text,body.living-folio #translation-text,
+body.living-folio #verse-stream :is(.stream-arabic,.stream-translation),
+body.living-folio.dark :is(#notes,#reader,#notebook,#home,#settings) :is(h1,h2,h3,label,.home-verse) {
+  color:var(--text)!important;
+}
+body.living-folio.dark,body.living-folio.dark :is(main,.view,.folio-canvas,.verse-inspector,.quran-card,.app-shell,.reading-pane) {
+  background:var(--bg)!important; color:var(--text)!important;
+}
+body.living-folio.dark :is(input,textarea,select,button:not(.primary):not([aria-current=true]):not([aria-pressed=true]):not(.active)) {
+  background-color:var(--panel);color:var(--text)!important;border-color:var(--line);
+}
+body.living-folio.dark :is(button.primary,button.active,button[aria-pressed=true],button[aria-current=true]) {
+  background-color:var(--accent)!important;color:var(--on-action)!important;
+}
+.living-folio #reader[data-format=continuous] .stream-mark {display:none}
+.living-folio #reader[data-format=verses] #verse-stream {
+  display:block; padding:4px; background:transparent; overscroll-behavior:auto;
+}
+.living-folio #reader[data-format=verses] .verse-row {
+  display:grid; grid-template-columns:minmax(0,1fr) auto auto;
+  align-items:center; gap:8px; padding:14px 16px; margin:0 0 12px;
+  border:1px solid var(--line);border-radius:var(--pro-radius);
+  background:var(--panel);color:var(--text);
+}
+.living-folio #reader[data-format=verses] .verse-row.selected {
+  border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent);
+}
+.living-folio #reader[data-format=verses] .verse-row :is(.verse-select,.stream-mark,.verse-study) {
+  display:inline-flex; align-items:center; justify-content:center;
+  min-width:48px; min-height:48px; max-width:100%; margin:0; padding:6px 12px;
+  border:1px solid var(--line); border-radius:24px; font-size:14px;
+  background:var(--soft); color:var(--text); line-height:1.55; white-space:normal;
+}
+.living-folio #reader[data-format=verses] .verse-select {justify-self:start}
+.living-folio #reader[data-format=verses] .stream-mark {font-size:23px}
+.living-folio #reader[data-format=verses] .stream-mark[aria-pressed=true] {background:var(--accent);color:var(--on-action)}
+.living-folio #reader[data-format=verses] .verse-row .verse-study {
+  grid-area:1/3;max-inline-size:8.2em;background:var(--accent);color:var(--on-action)!important;
+}
+.living-folio #reader[data-format=verses] .verse-row .verse-number {display:none}
+.living-folio #reader[data-format=verses] .verse-row :is(.stream-arabic,.stream-translation) {
+  grid-column:1/-1; margin:0; padding:0; overflow-wrap:anywhere; text-align:start;
+}
+.living-folio #reader[data-format=verses] .verse-row .stream-arabic {line-height:2.12}
+.living-folio #reader[data-format=verses] .verse-row .stream-translation {line-height:1.95}
+.living-folio .noor-corpus .nb-tool-fields {display:flex;flex-wrap:wrap;gap:8px}
+.living-folio .noor-corpus :is(input,select) {flex:1 1 11rem;min-width:0;max-width:100%;min-height:48px}
+.living-folio .noor-corpus-list .source-card {padding:14px;overflow-wrap:anywhere}
+.living-folio .noor-corpus-list .najm-archive-text {white-space:pre-line;line-height:2.05}
+.living-folio .noor-corpus-list .source-card h4 {margin:0;color:var(--accent)}
+.living-folio #reader :is(button,select,input):focus-visible {outline:3px solid var(--gold);outline-offset:2px}
+@media(min-width:1100px){
+  body.living-folio:not(.android-adaptive):is([data-theme=ivory],[data-theme=emerald]) {
+    --bg:#eef2f6;--panel:#fff;--soft:#f4f7fb;--accent:#163a5f;--line:#cbd9ea;--text:#142c46;--muted:#41566e;
+  }
+  .living-folio #reader[data-format=verses] .verse-row {
+    grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr) auto;
+    border-radius:10px; padding:12px 16px; column-gap:12px;
+  }
+  .living-folio #reader[data-format=verses] .verse-row .verse-study {grid-area:1/4}
+  .living-folio #reader[data-format=verses] .verse-row :is(.verse-select,.stream-mark,.verse-study) {border-radius:8px}
+  .living-folio #reader[data-format=verses] .verse-row .stream-arabic {grid-area:2/1/3/3}
+  .living-folio #reader[data-format=verses] .verse-row .stream-translation {
+    grid-area:2/3/3/5; padding-inline:12px; border-right:1px solid var(--line); align-self:stretch;
+  }
+}
+@media(max-width:759px){
+  .living-folio #reader[data-format=verses] .verse-row {padding:12px}
+  .living-folio #reader[data-format=verses] .verse-row :is(.verse-select,.verse-study) {font-size:13px;padding:5px 9px}
+  .living-folio .reading-formats {gap:8px;max-width:100%;overflow-x:auto}
+  .living-folio .reading-formats button {border-radius:24px;min-height:48px;flex-shrink:0}
+  .living-folio .surah-dossier {background:var(--panel);border:1px solid var(--line);border-inline-start:4px solid var(--gold);border-radius:20px;padding:12px}
+  .living-folio #tabs {gap:8px; padding-block:6px}
+  .living-folio #tabs button {border-radius:24px;min-height:48px}
+}
+
+.living-folio.dark :is(input,textarea)::placeholder {color:var(--muted);opacity:1}
+.living-folio #reader[data-format=verses] #verse-stream {scroll-margin-block-start:9rem}
+@media(max-width:759px) {
+  .living-folio .topbar :is(button,select) {min-inline-size:44px}
+  .living-folio #reader[data-format=verses] .verse-row .verse-study {min-height:48px}
+}
+
+body.android-adaptive.living-folio .adaptive-dock {
+  background:transparent;border:0;padding:0 8px max(6px,env(safe-area-inset-bottom));pointer-events:none;
+}
+body.android-adaptive.living-folio .adaptive-nav {
+  pointer-events:auto;border:1px solid var(--line);border-radius:34px;
+  padding:4px;box-shadow:0 4px 18px #12292320;gap:4px;
+}
+body.android-adaptive.living-folio .adaptive-commands button {pointer-events:auto}
+body.android-adaptive.living-folio .adaptive-nav button {min-width:0;min-height:50px;border-radius:26px;padding:4px 2px}
+body.android-adaptive.living-folio .adaptive-nav button[aria-current=page] {
+  background:var(--accent)!important;color:var(--on-action)!important;
+}
+body.android-adaptive.living-folio .adaptive-paper {border:1px solid var(--line);border-radius:22px;overflow:hidden}
+body.android-adaptive.living-folio .adaptive-rail {gap:8px}
+body.android-adaptive.living-folio .adaptive-rail button {border-radius:16px}
+body.android-adaptive.living-folio .adaptive-related {gap:8px}
+body.android-adaptive.living-folio .adaptive-related button {border-radius:24px}
+body.android-adaptive.living-folio .adaptive-cover :is(h2,.folio-address) {color:inherit!important}
+
+body.android-adaptive.living-folio.dark #home .adaptive-cover :is(h2,.folio-address),
+body.android-adaptive.living-folio.dark .adaptive-dock .adaptive-nav button[aria-current=page] {
+  color:var(--on-action)!important;
+}
+.root-atlas {border-block:1px solid var(--line);margin-block:8px 18px;padding:0 4px}
+.root-atlas summary {cursor:pointer;color:var(--accent);font-weight:700;padding:12px 4px;min-height:48px}
+.root-atlas p {color:var(--muted);font-size:.94rem;line-height:1.85}
+.root-atlas :is(summary,button,input) {touch-action:manipulation;scroll-margin-block:6rem 10rem}
+.root-atlas :focus-visible {outline:3px solid var(--accent);outline-offset:2px}
+.root-atlas input {width:100%;min-width:0;min-height:48px;font-size:1rem}
+.root-choices {display:flex;flex-wrap:wrap;gap:6px;max-height:13rem;overflow:auto;padding:6px;margin-block:8px}
+.root-choices button {min-width:48px;min-height:48px;font-size:1.15rem;content-visibility:auto}
+.root-atlas button[aria-pressed=true] {color:var(--on-action);background:var(--accent)}
+.root-atlas section button {display:block;text-align:start;width:100%;border:none;border-radius:0;border-top:1px solid var(--line);padding:14px 6px;background:transparent;white-space:normal;overflow-wrap:anywhere}
+.root-atlas section strong {color:var(--accent);margin-inline:12px;font-size:1.12rem}
+.root-atlas section span {display:block;direction:rtl;text-align:right;font-size:1.26rem;line-height:2.15;max-width:68ch}
+.root-atlas section button:hover {background:var(--soft)}
+@media(prefers-reduced-motion:no-preference) {
+  .root-atlas button:active {transform:translateY(1px);transition:transform .12s ease-out}
+}

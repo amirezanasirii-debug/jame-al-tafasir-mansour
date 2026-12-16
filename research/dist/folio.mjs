@@ -185,9 +185,7 @@ export function setupFolio({content,load,plain,selected,go,view,notebook,prefere
   let previousScroll=0;
   window.addEventListener('scroll',()=>{const top=window.scrollY;document.body.classList.toggle('compact-folio',top>100&&top>=previousScroll);previousScroll=top},{passive:true});
   document.body.classList.add('living-folio');document.body.dataset.mode='read';render();
-  if(window.MansourAndroid) {
-    setupAdaptiveNavigation({mode,view,home,reader,notebook});
-  }
-  const mushaf=setupMushaf({reader,content,load,plain,selected,go,preferences:p,remember});
+  const mobile=window.MansourAndroid && setupAdaptiveNavigation({mode,view,home,reader,notebook,content,go,selected});
+  const mushaf=setupMushaf({reader,content,load,plain,selected,go,preferences:p,remember,openVerseTools:mobile?.openVerseTools});
   return {mode,mushaf};
 }

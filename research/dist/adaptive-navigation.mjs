@@ -4,7 +4,86 @@ import {icon} from './adaptive-icons.mjs';
 const icons = {home:'home', read:'book', investigate:'layers', compose:'pen', more:'grid',
   library:'library', tafsir:'layers', lexicon:'type', search:'search', notebook:'pen'};
 
-export function setupAdaptiveNavigation({mode, view, home, reader, notebook}) {
+import {localizedNumber,interfaceLocale} from './i18n.mjs';
+
+// Locally drawn contour lines on the edges of the reading surface.
+function contours(){
+  const layer=document.createElement('div');
+  layer.className='ink-tides';
+  layer.setAttribute('aria-hidden','true');
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 400 320');
+  svg.setAttribute('preserveAspectRatio','none');
+  for(let i=0;i<34;i++){
+    const path=document.createElementNS(svg.namespaceURI,'path');
+    path.setAttribute('d',`M-12 ${16+i*4} C${135-i*2} ${48+i*4},${68-i*3} ${-12+i*2},${270-i*3} -12 M412 ${105+i*4} C${298+i*3} ${116+i*6},${409-i*3} ${278+i*2},${160+i*4} 332`);
+    svg.append(path);
+  }
+  layer.append(svg);
+  return layer;
+}
+
+function browseQuran(hub,rail,side,content,go,navigate,selected){
+  const bar=document.createElement('div'), list=document.createElement('div');
+  bar.className='folio-switch';
+  list.className='folio-index';
+  hub.append(bar,list,rail,side);
+  const chapters=content.surahs.map(s=>content.ayahs.find(a=>a.surah_id===s.id));
+  const parts=Array.from({length:30},(_,i)=>content.ayahs.find(a=>a.juz===i+1));
+  const titles={
+    'fa-IR':['سوره‌ها','جزءها','میز پژوهش','همهٔ سوره‌ها','همهٔ جزءها','آیه','صفحه','جزء'],
+    ar:['السور','الأجزاء','البحث والدراسة','كل السور','كل الأجزاء','آية','صفحة','الجزء'],
+    en:['Surahs','Juz','Research','All surahs','All parts','verses','Page','Juz']
+  };
+  let active=0,expanded=false;
+  const tabs=[0,1,2].map(n=>{
+    const button=document.createElement('button');
+    button.type='button';
+    button.onclick=()=>{active=n;expanded=false;draw()};
+    bar.append(button);
+    return button;
+  });
+  function draw(){
+    const t=titles[interfaceLocale()]||titles['fa-IR'];
+    tabs.forEach((b,n)=>{b.textContent=t[n];b.setAttribute('aria-pressed',String(n===active))});
+    list.hidden=active===2;
+    rail.hidden=side.hidden=!list.hidden;
+    list.replaceChildren();
+    if(list.hidden)return;
+    const items=active===0?chapters:parts;
+    const current=selected();
+    const num=n=>String(localizedNumber(n));
+    const fragment=document.createDocumentFragment();
+    for(const a of items.slice(0,expanded?items.length:6)){
+      const s=content.surahs[a.surah_id-1];
+      const row=document.createElement('button');
+      row.type='button';
+      row.className='index-leaf';
+      const seal=document.createElement('span'),name=document.createElement('b'),info=document.createElement('small');
+      seal.textContent=num(active?a.juz:s.id);
+      name.textContent=active?t[7]+' '+num(a.juz):s.name_ar;
+      if(!active)name.lang='ar';
+      info.textContent=(active?s.name_ar+' · '+num(a.number):num(s.ayah_count)+' '+t[5])+'   ·   '+t[6]+' '+num(a.page);
+      if(active?current.juz===a.juz:current.surah_id===s.id)row.setAttribute('aria-current','location');
+      row.append(seal,name,info);
+      row.insertAdjacentHTML('beforeend',icon('chevron'));
+      row.onclick=()=>{go(a.surah_id,a.number);navigate('read');requestAnimationFrame(()=>document.querySelector('main').scrollTo(0,0))};
+      fragment.append(row);
+    }
+    if(!expanded){
+      const more=document.createElement('button');
+      more.type='button';more.textContent=t[3+active];more.className='index-more';
+      more.onclick=()=>{expanded=true;draw();list.children[6].focus()};
+      fragment.append(more);
+    }
+    list.append(fragment);
+  }
+  draw();
+  document.addEventListener('mansour-view',e=>{if(e.detail==='home')draw()});
+  new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+}
+
+export function setupAdaptiveNavigation({mode, view, home, reader, notebook, content, go, selected}) {
   const body = document.body;
   const main = document.querySelector('main');
   const oldHeader = main.querySelector('.topbar');
@@ -63,7 +142,8 @@ export function setupAdaptiveNavigation({mode, view, home, reader, notebook}) {
   const paper = make('div', 'adaptive-paper');
   session.before(hub);
   hub.append(paper, rail);
-  paper.append(session, side);
+  paper.append(session);
+  hub.append(side);
   hub.after(home.querySelector('.observatory-head'));
   const cover = make('div','adaptive-cover');
   const sessionLabel = make('span','adaptive-session-label');
@@ -72,10 +152,36 @@ export function setupAdaptiveNavigation({mode, view, home, reader, notebook}) {
   const address = session.querySelector('.folio-address');
   const jump = session.querySelector('.jump-home');
   const identity = make('div','adaptive-identity');
-  cover.append(sessionLabel, identity);
+  cover.append(sessionLabel,identity,jump);
+  const search=home.querySelector('.command-line');
+  search.setAttribute('role','search');
+  search.querySelector('input').maxLength=180;
+  search.addEventListener('submit',()=>{
+    const panel=select('#fts-panel');
+    if(!search.querySelector('input').value.trim())return;
+    panel.querySelector('input[name=term]').blur();
+    // The view restores its old scroll offset on the next frame.
+    requestAnimationFrame(()=>{
+      if(body.dataset.view==='library')panel.querySelector('[role=status]').scrollIntoView({block:'start'});
+    });
+  });
+  search.querySelector('button').insertAdjacentHTML('afterbegin',icon('search'));
+  session.prepend(contours(),search);
+  const translation=make('p','home-translation');
+  translation.dir='auto';
+  const original=select('#translation-text');
+  const translationChoice=select('#translation');
+  const copyTranslation=()=>{translation.textContent=original.textContent;translation.title=translationChoice.selectedOptions[0]?.textContent||''};
+  new MutationObserver(copyTranslation).observe(original,{childList:true,subtree:true,characterData:true});
+  copyTranslation();
+  const passage=make('div','home-passage');
+  passage.tabIndex=0;
+  const verse=session.querySelector('.home-verse');
+  verse.before(passage);
+  passage.append(verse,translation);
   identity.append(heading,address);
   session.querySelector('.open-heading').replaceWith(cover);
-  session.querySelector('.welcome-actions').append(jump);
+  browseQuran(hub,rail,side,content,go,navigate,selected);
   const railActions = {
     library: () => view('library'),
     tafsir: () => { navigate('investigate'); select('#tabs [data-tab=tafsir]').click(); },
@@ -95,13 +201,28 @@ export function setupAdaptiveNavigation({mode, view, home, reader, notebook}) {
   const command = reader.querySelector('.reader-command');
   readerTools.append(command.querySelector('.reader-find'), command.querySelector('.folio-controls'),
     reader.querySelector('.reading-formats'),reader.querySelector('.verse-tool-menu'));
-  command.append(readerTools);
+  const sheets=make('div','folio-sheets');
+  const profile=select('#surah-profile');
+  sheets.append(readerTools,profile);
+  profile.querySelector('summary').after(select('.surah-dossier'));
+  command.append(sheets);
+  for(const sheet of [readerTools,profile]){
+    sheet.addEventListener('toggle',()=>{
+      if(sheet.open) (sheet===profile ? readerTools : profile).open=false;
+    });
+  }
+  reader.addEventListener('click',event=>{
+    if(event.target.closest('.verse-study')) requestAnimationFrame(()=>{
+      const panel=reader.querySelector('.research-card');
+      if(panel?.getClientRects().length) panel.scrollIntoView({block:'start'});
+    });
+  });
   const related = make('nav','adaptive-related');
   label(related,'evidence','aria-label');
   button(related,'tafsir','book',railActions.tafsir);
   button(related,'evidence','layers',() => {
     navigate('investigate');
-    select('#tabs [data-tab=references]').click();
+    select('#tabs [data-tab=noor]').click();
   });
   button(related,'notes','pen',() => {
     navigate('investigate');
@@ -119,7 +240,7 @@ export function setupAdaptiveNavigation({mode, view, home, reader, notebook}) {
   label(nav, 'app', 'aria-label');
   const choices = make('div', 'adaptive-choices');
   choices.id = 'adaptive-quick-actions';
-  const toggle = button(floating, 'openCommands', 'search', () => expand(choices.hidden), false);
+  const toggle = button(floating, 'openCommands', 'grid', () => expand(choices.hidden), false);
   toggle.setAttribute('aria-controls', choices.id);
   function expand(open, restore = false) {
     choices.hidden = !open;
@@ -155,7 +276,8 @@ export function setupAdaptiveNavigation({mode, view, home, reader, notebook}) {
   }
   floating.append(choices);
   for (const route of ROUTES) button(nav, route, icons[route], () => navigate(route));
-  dock.append(floating, nav);
+  head.insertBefore(floating,appearance);
+  dock.append(nav);
   body.append(dock);
   body.classList.add('android-adaptive');
   expand(false);
@@ -211,6 +333,56 @@ export function setupAdaptiveNavigation({mode, view, home, reader, notebook}) {
     return typeof back === 'function' ? back() : false;
   };
   appearance.setAttribute('aria-haspopup','dialog');
+
+  // Use the reader's existing actions so drafts, bookmarks and citations share one state.
+  const sheet=make('dialog','verse-dialog verse-sheet');
+  sheet.setAttribute('aria-labelledby','sheet-address');
+  const top=make('div','sheet-heading');
+  const title=make('h2','');
+  title.id='sheet-address';
+  top.append(title);
+  const close=button(top,'dismiss','close',()=>sheet.close(),false);
+  close.autofocus=true;
+  const preview=make('div','sheet-passage');
+  preview.tabIndex=0;
+  const arabic=make('p','');
+  arabic.dir='rtl';arabic.lang='ar';
+  const meaning=make('p','');
+  meaning.dir='auto';
+  const edition=make('small','');
+  preview.append(arabic,meaning,edition);
+  const actions=make('div','sheet-actions');
+  sheet.append(top,preview,actions);
+  body.append(sheet);
+  function sheetAction(key,shape,run) {
+    return button(actions,key,shape,()=>{sheet.close();run()});
+  }
+  sheetAction('tafsir','layers',railActions.tafsir);
+  sheetAction('notes','pen',()=>related.querySelector('[data-action=notes]').click());
+  const bookmark=sheetAction('markVerse','bookmark',()=>select('#bookmark').click());
+  const copyButton=sheetAction('copyVerse','book',()=>select('#copy').click());
+  sheet.addEventListener('click',event=>{
+    if(event.target!==sheet)return;
+    const rect=sheet.getBoundingClientRect();
+    if(event.clientY<rect.top || event.clientX<rect.left || event.clientX>rect.right)sheet.close();
+  });
+  const updateMeaning=()=>{
+    meaning.textContent=original.textContent;
+    copyButton.disabled=!meaning.textContent;
+    edition.textContent=translationChoice.selectedOptions[0]?.textContent || '';
+  };
+  new MutationObserver(()=>{if(sheet.open)updateMeaning()}).observe(original,{childList:true,subtree:true,characterData:true});
+  function openVerseTools(row) {
+    const copy=messages(document.documentElement.lang);
+    title.textContent=content.surahs[row.surah_id-1].name_ar+' · '+copy.verseNumber+' '+localizedNumber(row.number);
+    arabic.textContent=row.text_original;
+    updateMeaning();
+    bookmark.querySelector('span').textContent=select('#bookmark').textContent;
+    sheet.showModal();
+    preview.scrollTop=0;
+    sheet.scrollTop=0;
+  }
   translate();
   sync();
+  return {openVerseTools};
 }

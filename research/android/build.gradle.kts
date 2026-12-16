@@ -23,8 +23,8 @@ android {
         applicationId = "org.jamealtafasir.mobile"
         minSdk = 24
         targetSdk = 36
-        versionCode = 60203
-        versionName = "6.2.3"
+        versionCode = 60305
+        versionName = "6.3.0"
 
         vectorDrawables.useSupportLibrary = false
     }
@@ -130,7 +130,7 @@ val verifyWebAssets = tasks.register("verifyWebAssets") {
     inputs.dir(rootProject.layout.projectDirectory.dir("dist"))
     doLast {
         val required = listOf("research.html", "research.mjs", "content.json",
-            "personal-store.mjs", "mushaf-page.css", "orbit-navigation.mjs", "offline/manifest.json")
+            "personal-store.mjs", "mushaf-page.css", "line-hints.mjs", "orbit-navigation.mjs", "offline/manifest.json")
         for (relative in required) {
             val asset = rootProject.layout.projectDirectory.file("dist/$relative").asFile
             check(asset.isFile && asset.length() > 0) {

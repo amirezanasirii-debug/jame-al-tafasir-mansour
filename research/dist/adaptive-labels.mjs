@@ -6,6 +6,7 @@ export const TABS = Object.freeze(['tafsir','evidence','notes']);
 
 export const MESSAGES = Object.freeze({
  'fa-IR': {
+  dismiss:'بستن',verseNumber:'آیهٔ',markVerse:'نشان',copyVerse:'کپی با ترجمه',
   app:'جامع التفاسیر منصور', home:'خانه',read:'مطالعه',investigate:'کاوش',compose:'تدوین',more:'بیشتر',
   currentStudy:'مطالعهٔ جاری',continueReading:'ادامهٔ مطالعه',startReading:'شروع مطالعه',
   library:'کتابخانه',tafsir:'تفاسیر',lexicon:'واژه‌نامه',search:'جست‌وجو',notebook:'دفتر پژوهش',
@@ -25,6 +26,7 @@ export const MESSAGES = Object.freeze({
   openEvidence:'بازکردن شواهد',confirmed:'تأیید شده',
  },
  ar: {
+  dismiss:'إغلاق',verseNumber:'الآية',markVerse:'علامة',copyVerse:'نسخ مع الترجمة',
   app:'جامع التفاسير منصور',home:'الرئيسية',read:'المصحف',investigate:'البحث',compose:'الكتابة',more:'المزيد',
   currentStudy:'الدراسة الحالية',continueReading:'متابعة القراءة',startReading:'بدء القراءة',
   library:'المكتبة',tafsir:'التفاسير',lexicon:'المعجم',search:'البحث',notebook:'دفتر البحث',
@@ -42,6 +44,7 @@ export const MESSAGES = Object.freeze({
   openEvidence:'فتح الشواهد',confirmed:'موثق',
  },
  en: {
+  dismiss:'Close',verseNumber:'Verse',markVerse:'Bookmark',copyVerse:'Copy with translation',
   app:'Mansour Comprehensive Tafsir',home:'Home',read:'Read',investigate:'Research',compose:'Write',more:'More',
   currentStudy:'Current session',continueReading:'Continue reading',startReading:'Start reading',
   library:'Library',tafsir:'Commentary',lexicon:'Lexicon',search:'Search',notebook:'Research notes',

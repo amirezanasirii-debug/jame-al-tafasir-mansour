@@ -1,6 +1,6 @@
 import {joinText, localizedNumber, msg, uiAttr, uiText} from './i18n.mjs';
 // Shared offline reader for desktop and Android. Source Quran text is unchanged.
-export function createReadingPane({content,preferences,selected,translation,load,plain,select,remember,onWord}) {
+export function createReadingPane({content,preferences,selected,translation,load,plain,select,remember,isMarked,toggleMark,onWord}) {
  const $=id=>document.getElementById(id),fa=n=>Number(n).toLocaleString('fa-IR');
  let ticket=0,renderedKey='',rows=[];
  if(!['surah','page','single'].includes(preferences.readingMode))preferences.readingMode='surah';
@@ -15,7 +15,9 @@ export function createReadingPane({content,preferences,selected,translation,load
  $('stream-prev').onclick=()=>move(-1);$('stream-next').onclick=()=>move(1);
  function move(delta){const a=selected();if(preferences.readingMode==='page'){const target=content.ayahs.find(v=>v.page===a.page+delta);if(target)select(target.surah_id,target.number)}else{const s=content.surahs.find(v=>v.id===a.surah_id+delta);if(s)select(s.id,1)}}
  function showError(e){uiText(list, joinText(msg("reading-pane.could_not_display_verses"), " ", e.message));}
- function highlight(){const a=selected();for(const row of list.querySelectorAll('[data-ayah]')){const active=Number(row.dataset.ayah)===a.id;row.classList.toggle('selected',active);for(const b of row.querySelectorAll('.verse-select,.verse-number'))b.setAttribute('aria-current',active?'true':'false');}const row=list.querySelector(`[data-ayah="${a.id}"]`);if(row&&!preferences.focusReading){const anchor=getComputedStyle(row).display==='contents'?row.querySelector('.stream-arabic'):row;list.scrollTop=Math.max(0,list.scrollTop+anchor.getBoundingClientRect().top-list.getBoundingClientRect().top-10);}}
+ function highlight(){const a=selected();for(const row of list.querySelectorAll('[data-ayah]')){const active=Number(row.dataset.ayah)===a.id;row.classList.toggle('selected',active);
+   const mark=row.querySelector('.stream-mark');
+   if(mark)mark.setAttribute('aria-pressed',String(!!isMarked?.(Number(row.dataset.ayah))));for(const b of row.querySelectorAll('.verse-select,.verse-number'))b.setAttribute('aria-current',active?'true':'false');}const row=list.querySelector(`[data-ayah="${a.id}"]`);if(row&&!preferences.focusReading){const anchor=getComputedStyle(row).display==='contents'?row.querySelector('.stream-arabic'):row;list.scrollTop=Math.max(0,list.scrollTop+anchor.getBoundingClientRect().top-list.getBoundingClientRect().top-10);}}
  async function render(){const run=++ticket,a=selected(),type=preferences.readingMode;
   $('reading-pane').hidden=type==='single';if(type==='single')return;
   const range=preferences.studyRange, scoped=type==='surah'&&range?.[0]===a.surah_id&&range[2]>range[1]&&a.number>=range[1]&&a.number<=range[2];
@@ -32,7 +34,10 @@ export function createReadingPane({content,preferences,selected,translation,load
    const button=document.createElement('button');button.className='verse-select';uiText(button, joinText(content.surahs[verse.surah_id-1].name_ar," · ",localizedNumber(verse.number)));uiAttr(button, "title", msg("reading-pane.select_verse_and_show_its_commentary_and"));button.onclick=()=>select(verse.surah_id,verse.number);
    const text=document.createElement('p');text.className='stream-arabic';text.lang='ar';text.dir='rtl';uiText(text, verse.text_original);
    const numberButton=document.createElement('button');numberButton.type='button';numberButton.className='verse-number';uiText(numberButton, localizedNumber(verse.number));uiAttr(numberButton, 'aria-label', button.textContent);numberButton.onclick=button.onclick;
-   row.append(button,text,numberButton);
+   const mark=document.createElement('button');mark.type='button';mark.className='stream-mark';
+   uiAttr(mark,'aria-label',joinText(msg("research.bookmark"),' ',button.textContent));
+   mark.textContent='☆';mark.onclick=()=>{toggleMark(verse.id);mark.setAttribute('aria-pressed',String(isMarked(verse.id)))};
+   row.append(button,mark,text,numberButton);
    if(preferences.inlineTranslation){const t=document.createElement('p');t.className='stream-translation';t.dir='auto';const raw=choice.startsWith('noor:')?(imports.get(verse.surah_id)?.translations[verse.number]||[]).find(x=>String(x.bookId)===choice.slice(5))?.text:entries.get(verse.id)?.text;uiText(t, raw?plain(raw):msg('reading-pane.no_translation_for_this_verse_in_the'));row.append(t)}
    const study=document.createElement('button');study.className='verse-study';uiText(study, msg("reading-pane.commentary_and_words"));study.onclick=()=>{preferences.focusReading=false;applyFocus();remember();select(verse.surah_id,verse.number);document.querySelector('.study-grid').scrollIntoView({block:'start'})};row.append(study);fragment.append(row);
   }

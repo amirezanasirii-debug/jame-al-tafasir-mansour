@@ -1,27 +1,23 @@
+import {documentBlocks,inlineRuns} from './research-document.mjs';
 export async function makeWord(title, text, references = []) {
   const {Document, Paragraph, TextRun, FootnoteReferenceRun, HeadingLevel, Packer, Table, TableRow, TableCell} = await import('./vendor/docx.mjs');
-  const para = (value, heading) => new Paragraph({bidirectional:true, alignment:'right', heading,
-    children:[new TextRun({text:value,rightToLeft:true})]});
+  const para = (value, heading, bullet=false) => new Paragraph({bidirectional:true, alignment:'right', heading,
+    ...(bullet?{bullet:{level:0}}:{}), children:inlineRuns(value).map(run=>new TextRun({...run,italics:run.italic,rightToLeft:true}))});
   const children = [para(title || 'یادداشت پژوهشی', HeadingLevel.TITLE)];
   const footnotes = {};
-  const lines=text.split('\n');
-  const cells=line=>line.trim().replace(/^\||\|$/g,'').split('|').map(s=>s.trim());
-  for(let index=0;index<lines.length;index++){
-    const line=lines[index];
-    if(/^\s*\|.*\|\s*$/.test(line)&&index+1<lines.length&&cells(lines[index+1]).every(s=>/^:?-{3,}:?$/.test(s))){
-      const data=[cells(line)];index++;
-      while(index+1<lines.length&&/^\s*\|.*\|\s*$/.test(lines[index+1]))data.push(cells(lines[++index]));
-      const width=Math.max(...data.map(row=>row.length));children.push(new Table({visuallyRightToLeft:true,rows:data.map((row,i)=>new TableRow({tableHeader:i===0,children:Array.from({length:width},(_,j)=>new TableCell({children:[para(row[j]||'')]}))}))}));
+  for(const block of documentBlocks(text)){
+    if(block.type==='table'){
+      children.push(new Table({visuallyRightToLeft:true,rows:block.rows.map((row,i)=>new TableRow({tableHeader:i===0,children:row.map(cell=>new TableCell({children:[para(cell)]}))}))}));
       continue;
     }
+    const line=block.text;
     if (line.startsWith('منبع:') && line.slice(5).trim()) {
       const ref=line.slice(5).trim(), id=Object.keys(footnotes).length+1;
       footnotes[id]={children:[para(ref)]};
       children.push(new Paragraph({bidirectional:true,children:[new TextRun({text:'منبع',rightToLeft:true}),new FootnoteReferenceRun(id)]}));
       continue;
     }
-    const match = /^(#{1,3})\s+(.*)$/.exec(line);
-    children.push(para(match ? match[2] : line, match && [null,HeadingLevel.HEADING_1,HeadingLevel.HEADING_2,HeadingLevel.HEADING_3][match[1].length] || undefined));
+    children.push(para(line,block.type==='heading'?[null,HeadingLevel.HEADING_1,HeadingLevel.HEADING_2,HeadingLevel.HEADING_3][block.level]:undefined,block.type==='bullet'));
   }
   if (references.length) children.push(para('منابع',HeadingLevel.HEADING_1));
   for(const ref of new Set(references)) children.push(para(ref));

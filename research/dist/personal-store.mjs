@@ -23,3 +23,31 @@ export function createPersonalStore(storage){
     }
   };
 }
+
+// One key per verse avoids rewriting the full notebook on each keystroke.
+export function createVerseDrafts(storage) {
+  const prefix=PERSONAL_KEY+'-draft-';
+  const pending=new Map(),seen=new Map();
+  function get(id) {
+    if(pending.has(id))return pending.get(id);
+    try {
+      const raw=storage.getItem(prefix+id);
+      seen.set(id,raw);
+      return raw??undefined;
+    } catch {return undefined}
+  }
+  function update(id,text) {
+    pending.set(id,text);
+    try {
+      const current=storage.getItem(prefix+id);
+      if(!seen.has(id)||current!==seen.get(id))return false;
+      if(text===undefined)storage.removeItem(prefix+id);
+      else storage.setItem(prefix+id,text);
+      seen.set(id,text??null);
+      pending.delete(id);
+      return true;
+    } catch {return false}
+  }
+  return {get,has:id=>get(id)!==undefined,set:update,delete:id=>update(id,undefined),
+    unsaved:id=>pending.has(id)};
+}

@@ -1,5 +1,5 @@
 {
-  "version": "6.2.3",
+  "version": "6.3.0",
   "quran": {
     "surahs": 114,
     "ayahs": 6236,
@@ -12,5 +12,25 @@
   ],
   "mizanVolumes": 20,
   "audioFiles": 114,
-  "scope": "Build/data integrity checks only; missing tafsir files shown as unavailable in UI."
+  "noorCorpus": {
+    "verseFiles": 69,
+    "failedVerseFiles": 0,
+    "fullCorpus": false,
+    "counts": {
+      "translations": {
+        "completeVerses": 67,
+        "items": 10357
+      },
+      "commentaries": {
+        "completeVerses": 0,
+        "items": 17784
+      },
+      "words": {
+        "completeVerses": 0,
+        "items": 7352
+      }
+    }
+  },
+  "scope": "Build/data integrity checks only; missing tafsir files shown as unavailable in UI.",
+  "noorSurahProfiles": 114
 }

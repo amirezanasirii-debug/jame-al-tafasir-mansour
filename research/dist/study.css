@@ -97,3 +97,15 @@ body[data-theme=midnight] .primary,body[data-theme=amoled] .primary{color:#08181
 .khatm-progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--gold));border-radius:999px;transition:width 240ms var(--mns-ease)}
 .khatm-actions{display:flex;flex-wrap:wrap;gap:8px}
 .khatm-actions button{min-height:44px}
+
+.verse-dialog.reading-options {width:min(100%,32rem);overscroll-behavior:contain;padding:16px 18px calc(18px + env(safe-area-inset-bottom,0px))}
+.reading-options h2 {margin:0 0 .7em;font-size:1.18rem}
+.reading-options fieldset {border:0;border-top:1px solid var(--line);min-inline-size:0;padding:6px 0 12px;margin:0}
+.reading-options legend {padding-inline-end:10px;font-weight:700;color:var(--accent)}
+.reading-options .quick-themes button {min-height:44px;font-size:.86rem}
+.reading-options .quick-themes button[aria-pressed=true] {border:2px solid var(--accent);background:var(--soft);color:var(--accent)}
+.reading-options fieldset label {display:grid;grid-template-columns:minmax(5em,1fr) minmax(0,2fr);align-items:center;gap:10px;min-height:44px}
+.reading-options fieldset input {accent-color:var(--accent);min-width:0;min-height:40px;margin:0}
+.reading-options fieldset input[type=checkbox] {width:22px;justify-self:end}
+.reading-options .stream-arabic {max-height:18vh;overflow:auto;margin:0 0 12px;text-align:center}
+.reading-options>button {min-height:46px;margin-inline-end:8px}
