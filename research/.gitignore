@@ -48,3 +48,6 @@ __pycache__/
 *.pyc
 
 !dist/concordance.json
+
+!dist/reflections.css
+!dist/reflection-arch.svg

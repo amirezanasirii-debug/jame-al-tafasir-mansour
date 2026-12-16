@@ -1,4 +1,5 @@
 import {DESTINATIONS, ROUTES, messages} from './adaptive-labels.mjs';
+import {matchesIndex,indexFilter} from './reflections.mjs';
 import {icon} from './adaptive-icons.mjs';
 
 const icons = {home:'home', read:'book', investigate:'layers', compose:'pen', more:'grid',
@@ -28,6 +29,7 @@ function browseQuran(hub,rail,side,content,go,navigate,selected){
   bar.className='folio-switch';
   list.className='folio-index';
   hub.append(bar,list,rail,side);
+  const filter=indexFilter(bar,draw);
   const chapters=content.surahs.map(s=>content.ayahs.find(a=>a.surah_id===s.id));
   const parts=Array.from({length:30},(_,i)=>content.ayahs.find(a=>a.juz===i+1));
   const titles={
@@ -39,22 +41,25 @@ function browseQuran(hub,rail,side,content,go,navigate,selected){
   const tabs=[0,1,2].map(n=>{
     const button=document.createElement('button');
     button.type='button';
-    button.onclick=()=>{active=n;expanded=false;draw()};
+    button.onclick=()=>{active=n;expanded=false;draw(true)};
     bar.append(button);
     return button;
   });
-  function draw(){
+  function draw(changed){
+    const query=filter(active,changed===true);
     const t=titles[interfaceLocale()]||titles['fa-IR'];
     tabs.forEach((b,n)=>{b.textContent=t[n];b.setAttribute('aria-pressed',String(n===active))});
     list.hidden=active===2;
     rail.hidden=side.hidden=!list.hidden;
     list.replaceChildren();
     if(list.hidden)return;
-    const items=active===0?chapters:parts;
+    const all=active===0?chapters:parts;
+    const items=query.term?all.filter(a=>matchesIndex(query.term,active?a.juz:a.surah_id,active?'':content.surahs[a.surah_id-1].name_ar)):all;
+    if(!items.length)query.empty();
     const current=selected();
     const num=n=>String(localizedNumber(n));
     const fragment=document.createDocumentFragment();
-    for(const a of items.slice(0,expanded?items.length:6)){
+    for(const a of items.slice(0,expanded||query.term?items.length:6)){
       const s=content.surahs[a.surah_id-1];
       const row=document.createElement('button');
       row.type='button';
@@ -70,7 +75,7 @@ function browseQuran(hub,rail,side,content,go,navigate,selected){
       row.onclick=()=>{go(a.surah_id,a.number);navigate('read');requestAnimationFrame(()=>document.querySelector('main').scrollTo(0,0))};
       fragment.append(row);
     }
-    if(!expanded){
+    if(!expanded&&!query.term&&items.length>6){
       const more=document.createElement('button');
       more.type='button';more.textContent=t[3+active];more.className='index-more';
       more.onclick=()=>{expanded=true;draw();list.children[6].focus()};
@@ -358,7 +363,7 @@ export function setupAdaptiveNavigation({mode, view, home, reader, notebook, con
     return button(actions,key,shape,()=>{sheet.close();run()});
   }
   sheetAction('tafsir','layers',railActions.tafsir);
-  sheetAction('notes','pen',()=>related.querySelector('[data-action=notes]').click());
+  sheetAction('notes','pen',()=>document.dispatchEvent(new Event('mansour-reflect')));
   const bookmark=sheetAction('markVerse','bookmark',()=>select('#bookmark').click());
   const copyButton=sheetAction('copyVerse','book',()=>select('#copy').click());
   sheet.addEventListener('click',event=>{

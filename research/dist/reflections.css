@@ -1,0 +1,81 @@
+/* Reading and note-taking share the active palette, including dark themes. */
+html body.living-folio dialog.reflection{
+  width:min(980px,94vw);max-width:none;max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain;
+  border-radius:22px;padding:0;margin:auto;inset:0;border:1px solid var(--line);background:var(--panel);color:var(--text);
+  font:1rem/1.8 Vazirmatn,Tahoma,sans-serif;box-shadow:0 16px 72px #031c254a;
+}
+.reflection::backdrop{background:#041d28a8}
+html body.living-folio .reflection :is(.rf-head,.rf-nav,.rf-status,.rf-actions){
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap
+}
+.reflection .rf-head{padding:8px 20px;border-block-end:1px solid var(--line)}
+html body.living-folio .reflection h2{margin:0;color:var(--text);font-size:1.15rem;font-weight:700}
+html body.living-folio .reflection .rf-head button,html body.living-folio .chapter-filter button{
+  display:grid;place-items:center;min-width:44px;min-height:44px;background:transparent!important;color:var(--text)!important;
+  padding:0;border:none;box-shadow:none
+}
+.reflection .rf-spread{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:12px;padding:16px}
+html body.living-folio .reflection .rf-paper{
+  color:#fff8e4!important;background:#0a393b url(reflection-arch.svg) center top/cover no-repeat;
+  border-radius:16px;padding:52px 20px 14px;text-align:center;min-width:0;display:flex;flex-direction:column
+}
+html body.living-folio .rf-paper .rf-address {font-size:1rem;color:#ffdfa8!important;font-weight:700}
+.rf-address::after{content:"";display:block;width:68px;height:1px;background:#d9b171;margin:10px auto 0}
+html body.living-folio .reflection .rf-verse{
+  font:400 clamp(1.75rem,3.2vw,2.35rem)/2.1 'Amiri Quran',Amiri,serif;
+  color:#fffaee!important;text-align:center;overflow-wrap:anywhere;max-height:34vh;max-height:34dvh;
+  overflow:auto;margin:auto 0;padding:14px 4px;background:transparent;
+}
+html body.living-folio .rf-meaning{background:#06262a99;border-radius:12px;padding:0 12px;margin:6px 0 10px;border:none}
+html body.living-folio .rf-meaning summary{background:none;display:list-item;color:#d2eae3!important;text-align:start;cursor:pointer;font-size:.88rem;padding:10px 0;line-height:1.8;min-height:44px}
+html body.living-folio .rf-meaning p{color:#fffaf0!important;font:1rem/2 Vazirmatn,Tahoma,sans-serif;max-height:24vh;overflow:auto;margin:0;padding-block:0 12px;text-align:start}
+html body.living-folio .reflection .rf-nav{border-top:1px solid #ffffff54;padding-top:10px;gap:4px;font-size:.84rem}
+html body.living-folio .reflection .rf-nav button{
+  background:#123f42!important;color:white!important;border:1px solid #88afa7;min-height:44px;min-width:58px;
+  border-radius:12px;font:inherit;padding:6px 12px
+}
+.reflection .rf-nav button:disabled {opacity:.55}
+html body.living-folio .rf-editor{min-width:0;display:flex;flex-direction:column;gap:10px;padding:14px}
+html body.living-folio .rf-editor label{display:block;margin:0;color:var(--text)!important;font-size:1.04rem;font-weight:700}
+html body.living-folio .rf-editor #note-text{
+  background:var(--bg)!important;color:var(--text)!important;width:100%;resize:vertical;box-sizing:border-box;padding:14px;
+  border:1px solid var(--muted);border-radius:14px;font:1.02rem/2 Vazirmatn,Tahoma,sans-serif;flex:1;min-height:168px;margin:0
+}
+html body.living-folio .rf-editor #note-text::placeholder{color:var(--muted);opacity:1}
+:dir(rtl) .rf-editor #note-text:placeholder-shown,html[dir=rtl] .chapter-filter input:placeholder-shown{direction:rtl;text-align:right}
+html body.living-folio .rf-status,html body.living-folio .rf-status .footnote{color:var(--muted)!important;line-height:1.7;font-size:.85rem;min-height:24px;margin:0}
+html body.living-folio .rf-actions button{min-height:48px;padding:8px 12px;font-size:.95rem;border-radius:12px}
+html body.living-folio .rf-actions #save-note{flex:1;background:var(--accent)!important;color:var(--on-action)!important}
+html body.living-folio :is(.reflection,.chapter-filter) [hidden]{display:none!important}
+html body.living-folio .reflection :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+html body.living-folio .rf-paper :focus-visible{outline-color:#fcd384}
+html body.living-folio button.reflect-open{
+  display:flex;align-items:center;justify-content:center;gap:7px;border-radius:12px;min-height:44px;
+  padding:8px 14px;font-size:.94rem;color:var(--accent)!important;background:var(--soft)!important;
+}
+html body.living-folio #home .open-folio button.reflect-open{width:100%;margin:8px 0 0}
+html body.android-adaptive.living-folio #home .open-folio button.reflect-open{
+  background:#08293588!important;color:#ffe5b8!important;border:1px solid #ffdf9d69;min-height:44px
+}
+html body.living-folio .chapter-filter{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0;min-width:0}
+html body.living-folio .chapter-filter input{min-width:0;flex:1;width:100%;background:var(--panel)!important;color:var(--text)!important;border:1px solid var(--muted);padding:8px 14px;min-height:46px;border-radius:12px;font-size:1rem}
+.chapter-filter input::-webkit-search-cancel-button{display:none}
+.chapter-filter input::placeholder{color:var(--muted);opacity:1}
+.chapter-filter span:not(:empty){width:100%;text-align:center;padding:8px}
+.chapter-filter span:empty{display:none}
+@media(max-width:740px){
+  html body.living-folio dialog.reflection{width:min(96vw,540px);border-radius:18px;max-height:95dvh}
+  .reflection .rf-spread{grid-template-columns:minmax(0,1fr);gap:12px;padding:10px}
+  .reflection .rf-head{padding:4px 14px}
+  html body.living-folio .reflection .rf-paper{padding:39px 12px 10px}
+  html body.living-folio .rf-editor{padding:2px 6px 8px;gap:7px}
+  html body.living-folio .rf-editor #note-text{min-height:112px}
+  html body.living-folio .reflection .rf-verse{max-height:25dvh;font-size:1.75rem;padding:6px 0}
+  html body.living-folio .reflection .rf-nav button{padding-inline:8px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .reflection[open]{animation:rf-enter .18s ease-out}
+ .reflection button:active,.reflect-open:active{transform:translateY(1px)}
+ @keyframes rf-enter{from{opacity:.25;transform:translateY(8px)}to{opacity:1;transform:none}}
+}
+html body.living-folio .rf-paper .rf-address{align-self:center;background:#0a393b;padding-inline:10px;border-radius:10px}

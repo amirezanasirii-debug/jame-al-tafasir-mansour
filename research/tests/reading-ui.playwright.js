@@ -16,6 +16,24 @@ async page => {
     };
     await screen.goto('http://127.0.0.1:8793/research.html');
     await ready();
+    const filter=first('.chapter-filter input');
+    await filter.fill('۱۱۴');
+    check(await screen.locator('.index-leaf').count()===1,'surah filter');
+    await filter.fill('البقره');
+    check(await screen.locator('.index-leaf').count()===1,'Arabic name filter');
+    await click('.chapter-filter button');
+    await click('#home .reflect-open');
+    await click('#save-note');
+    check(await first('#note-text').getAttribute('aria-invalid')==='true','blank journal entry');
+    await first('#note-text').fill('پیش‌نویس حمد');
+    await click('.rf-nav button:last-child');
+    check(await first('#note-text').inputValue()==='','journal crossed verses');
+    await click('.rf-nav button:first-child');
+    check(await first('#note-text').inputValue()==='پیش‌نویس حمد','journal draft lost');
+    await screen.keyboard.press('Control+s');
+    check(await screen.evaluate(()=>JSON.parse(localStorage.getItem('mansour-research-v1')).notes[0].ayahId===1),'shortcut saved wrong verse');
+    await screen.keyboard.press('Escape');
+    await first('.folio-draft #note-text').waitFor({state:'attached'});
     await click('[data-orbit-dest=mushaf]');
     const picker='.mushaf-pages select', toggle='.mushaf-caption input';
     for (const width of [320,390,768]) {

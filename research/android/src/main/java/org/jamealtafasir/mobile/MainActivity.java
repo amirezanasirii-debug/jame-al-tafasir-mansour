@@ -454,6 +454,7 @@ public final class MainActivity extends Activity {
         if (path.endsWith(".woff2")) return "font/woff2";
         if (path.endsWith(".woff")) return "font/woff";
         if (path.endsWith(".ttf")) return "font/ttf";
+        if (path.endsWith(".svg")) return "image/svg+xml";
         if (path.endsWith(".png")) return "image/png";
         if (path.endsWith(".jpg") || path.endsWith(".jpeg")) return "image/jpeg";
         if (path.endsWith(".gif")) return "image/gif";

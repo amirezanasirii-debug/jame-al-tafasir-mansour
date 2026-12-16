@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 600 440" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
+<pattern stroke-width="1" id="tile" width="64" height="64" patternUnits="userSpaceOnUse"><g stroke="#d6b47c" stroke-width=".9"><path d="M0 16L16 0H48L64 16V48L48 64H16L0 48ZM0 32L32 0L64 32L32 64Z"/><path d="M16 16H48V48H16ZM8 32L32 8L56 32L32 56Z"/></g></pattern>
+<linearGradient id="fade"><stop stop-color="white"/><stop offset=".27"/><stop offset=".73"/><stop offset="1" stop-color="white"/></linearGradient><mask id="edges"><rect width="600" height="440" fill="url(#fade)"/></mask>
+</defs><rect width="600" height="440" fill="url(#tile)" mask="url(#edges)" opacity=".54"/>
+<path d="M57 440V212Q57 115 189 82Q264 63 300 15Q336 63 411 82Q543 115 543 212V440" stroke="#d6b47c" stroke-opacity=".62"/>
+<path d="M64 440V214Q64 122 191 89Q262 69 300 27Q338 69 409 89Q536 122 536 214V440" stroke="#d6b47c" stroke-opacity=".42"/>
+</svg>

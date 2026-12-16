@@ -1,3 +1,4 @@
+import {setupReflections} from './reflections.mjs';
 import {renderNoorEvidence} from './noor-evidence.mjs';
 import {renderNoorCorpus} from './noor-corpus.mjs';
 import {renderNoorSurahProfile} from './noor-surah-profile.mjs';
@@ -135,6 +136,7 @@ folderButton.onclick=()=>{const old=bookmarkRows(personal,preferences.bookmarkFo
 folderForm.onsubmit=e=>{e.preventDefault();const folder=folderForm.elements.folder.value.trim();if(!folder)return;const rows=bookmarkRows(personal,preferences.bookmarkFolders),old=rows.find(r=>r.ayah===selected.id);const row={id:old?.id||'verse-'+selected.id,ayah:selected.id,folder,color:folderForm.elements.color.value};const next={...personal,bookmarks:[...new Set([...personal.bookmarks,selected.id])],bookmarkRows:old?rows.map(r=>r.id===old.id?row:r):[...rows,row]};if(persist(next)){readingPane?.render();folderDialog.close();uiText($('bookmark'), msg("research.bookmarked"));toast(msg("research.bookmark_saved_in_folder"))}};
 function toggleMark(verseId){const rows=bookmarkRows(personal,preferences.bookmarkFolders),old=rows.find(r=>r.ayah===verseId),updated=old?rows.filter(r=>r.id!==old.id):[...rows,{id:'verse-'+verseId,ayah:verseId,folder:'عمومی',color:'#93732b'}];const ids=[...new Set(updated.map(r=>r.ayah))];if(persist({...personal,bookmarks:ids,bookmarkRows:updated}) && verseId===selected.id)uiText($('bookmark'), (ids.includes(verseId) ? msg("research.bookmarked") : msg("research.bookmark")));};
 $('bookmark').onclick=()=>{toggleMark(selected.id);readingPane?.render()};
+let reflections;
 const draftStatus=el('span',undefined,'footnote');
 draftStatus.setAttribute('role','status');
 const discardDraft=el('button',msg('draft.discard'));
@@ -162,7 +164,23 @@ $('note-text').oninput=()=>{
   else drafts.set(selected.id,value);
   updateDraftStatus();
 };
-$('save-note').onclick=()=>{const text=$('note-text').value.trim();if(!text)return toast(msg("research.write_your_note_first"));if(text.length>100000)return toast(msg("research.note_is_too_long"));const old=personal.notes.find(n=>n.ayahId===selected.id);const note={id:old?.id||crypto.randomUUID(),ayahId:selected.id,text,updatedAt:new Date().toISOString()};if(persist({...personal,notes:old?personal.notes.map(n=>n===old?note:n):[...personal.notes,note]})){drafts.delete(selected.id);updateDraftStatus();toast(msg("research.note_saved_for_this_verse"));}};
+$('save-note').onclick=()=>{
+  const text=$('note-text').value.trim();
+  if(!text||text.length>100000){
+    const issue=msg(text?'research.note_is_too_long':'research.write_your_note_first');
+    toast(issue);reflections?.feedback(issue,true);return;
+  }
+  const old=personal.notes.find(n=>n.ayahId===selected.id);
+  const note={id:old?.id||crypto.randomUUID(),ayahId:selected.id,text,updatedAt:new Date().toISOString()};
+  if(!persist({...personal,notes:old?personal.notes.map(n=>n===old?note:n):[...personal.notes,note]})){
+    reflections?.feedback($('toast').textContent,true);return;
+  }
+  $('note-text').value=text;
+  drafts.delete(selected.id);updateDraftStatus();
+  const saved=msg('research.note_saved_for_this_verse');
+  toast(saved);
+  if(!drafts.unsaved(selected.id))reflections?.feedback();
+};
 $('copy').onclick=async()=>{try{await copyText(`${selected.text_original}\n${$('translation-text').textContent}\n${currentLabel()} · ${$('translation').selectedOptions[0].textContent}\nمتن قرآن: Tanzil.net`);toast(msg("research.text_and_citation_copied"));}catch{toast(msg("research.automatic_copy_failed_select_the_text_and"));}};
 let lastSelection='';document.addEventListener('selectionchange',()=>{const s=window.getSelection();if(s?.toString().trim())lastSelection=s.toString().trim();});$('word-search').onclick=()=>{if(!lastSelection)return toast(msg("research.select_a_word_or_phrase_first"));$('search').value=lastSelection;search();};
 $('search-form').onsubmit=e=>{e.preventDefault();search().catch(e=>toast(e.message));};$('library-search').oninput=()=>{libraryLimit=36;renderLibrary();};$('more-books').onclick=()=>{libraryLimit+=36;renderLibrary();};$('notes-search').oninput=renderNotes;
@@ -185,6 +203,7 @@ init().then(()=>{
   setupStudy({content,preferences,remember,selected:()=>selected,go:setSurah,view:setView,load:data,toast,applyAppearance,notebook});
   const folio=setupFolio({content,load:data,plain,selected:()=>selected,go:setSurah,view:setView,notebook,preferences,remember,toast,returningReader});
   $('save-note').after(discardDraft,draftStatus);
+  reflections=setupReflections({selected:()=>selected,content,go:setSurah,discardDraft,draftStatus});
   function openSearchVerse(surah,verse) {
     ++searchTicket;
     $('search-results').hidden=true;
