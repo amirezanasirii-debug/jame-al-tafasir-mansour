@@ -1,0 +1,50 @@
+name: Verify and assemble Mansour 6.3.0 installers
+on:
+  push:
+    branches: [codex/publish-mansour-60305]
+    paths: [.github/workflows/mansour-60305.yml]
+permissions:
+  contents: write
+jobs:
+  exact:
+    if: github.repository == 'amirezanasirii-debug/jame-al-tafasir-mansour'
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.10.6'
+          architecture: x64
+      - name: Match the exact release commit and draft
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $v=gh api repos/amirezanasirii-debug/jame-al-tafasir-mansour/releases/485234739 | ConvertFrom-Json
+          if ($LASTEXITCODE -or !$v.draft -or $v.tag_name -ne 'research-v6.3.0' -or $v.target_commitish -ne '23a4abc81c9a99b6e7ea93349c5c76a2bd7d1d05') { throw 'Draft mismatch' }
+          if ((git rev-parse HEAD~1) -ne $v.target_commitish) { throw 'Unexpected release parent' }
+          gh release download research-v6.2.3 --pattern 'Mansour-Research-6.2.3-Android.apk' --pattern 'Mansour-Research-6.2.3-Windows-Portable.zip' --dir base
+          if ($LASTEXITCODE) { throw 'Base download failed' }
+          gh release download research-v6.3.0 --pattern 'Mansour-6.3.0-Compact.zip' --dir inputs
+          if ($LASTEXITCODE) { throw 'Compact input download failed' }
+      - name: Reproduce the signed binaries and compare both SHA-256 digests
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory out | Out-Null
+          python scripts/restore-60305.py . base inputs/Mansour-6.3.0-Compact.zip out
+          if ($LASTEXITCODE) { throw 'Reconstruction failed' }
+          if ((Get-FileHash out/Mansour-Research-6.3.0-Android.apk).Hash -ne '4f558b0b3e246cda125d690cc843665df34e4ce1f79a573f957a267eefec2de5') { throw 'Android mismatch' }
+          if ((Get-FileHash out/Mansour-Research-6.3.0-Windows-Portable.zip).Hash -ne '572ad45dd438260bdba3957fadab08b04becb6af0bfe143a679dc995c5df60c4') { throw 'Windows mismatch' }
+      - name: Attach only the two verified files to the draft
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $v=gh api repos/amirezanasirii-debug/jame-al-tafasir-mansour/releases/485234739 | ConvertFrom-Json
+          if ($LASTEXITCODE -or !$v.draft -or $v.tag_name -ne 'research-v6.3.0' -or $v.target_commitish -ne '23a4abc81c9a99b6e7ea93349c5c76a2bd7d1d05') { throw 'Draft changed' }
+          gh release upload research-v6.3.0 out/Mansour-Research-6.3.0-Android.apk out/Mansour-Research-6.3.0-Windows-Portable.zip
+          if ($LASTEXITCODE) { throw 'Upload failed' }
