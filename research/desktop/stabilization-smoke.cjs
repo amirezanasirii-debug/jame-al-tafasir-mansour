@@ -8,6 +8,10 @@ module.exports=async(win,app,out)=>{
   async function shot(name){const image=await wc.debugger.sendCommand('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});await fs.writeFile(path.join(out,name+'.png'),Buffer.from(image.data,'base64'))}
   try{
     await wait("document.body.classList.contains('living-folio') && document.querySelector('#orbit-bottom-nav')");
+    const status=await run('window.MansourAI.getStatus()');
+    assert.equal(typeof status.configured,'boolean');
+    assert.ok(!('key' in status)&&!('apiKey' in status));
+    checks.push('Isolated Electron Gemini bridge returns only key status');
     wc.debugger.attach('1.3');await wc.debugger.sendCommand('Page.enable');await viewport(1280,900);
     await click('[data-shell-dest=reader-mushaf]');
     await wait("!document.querySelector('#reader').hidden && document.querySelector('.mushaf-leaf').getBoundingClientRect().height>100");

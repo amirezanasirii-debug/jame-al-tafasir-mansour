@@ -16,6 +16,7 @@ const root=path.resolve(__dirname,'../dist');
 const mime={'.wasm':'application/wasm','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.gif':'image/gif','.webp':'image/webp','.bmp':'image/bmp','.ico':'image/x-icon','.woff':'font/woff','.woff2':'font/woff2','.ttf':'font/ttf','.mp3':'audio/mpeg','.svg':'image/svg+xml'};
 const policy="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; worker-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'";
 let win;
+require('./gemini-bridge.cjs').installGemini(require('electron'),()=>win);
 const packs=require('./book-packs.cjs').createBookPacks(root,path.join(app.getPath('userData'),'installed-full-books'),detail=>win?.webContents.send('mansour-pack-progress',detail));
 ipcMain.handle('mansour-copy-text',(_event,text)=>{if(typeof text!=='string'||text.length>100000)throw Error('Invalid clipboard text');clipboard.writeText(text);return true;});
 ipcMain.handle('mansour-books-status',()=>packs.installed());

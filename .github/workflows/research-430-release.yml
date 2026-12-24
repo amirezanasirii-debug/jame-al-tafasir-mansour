@@ -69,6 +69,18 @@ jobs:
           echo "APP_DIR=$APP_DIR" >> "$GITHUB_ENV"
           cp -rn "$APP_DIR/dist/"* research/dist/
 
+      - name: Set up pnpm
+        uses: pnpm/action-setup@f520eceda224fe1a4aed5a2a27a194379a409996
+        with:
+          version: "11.25.0"
+
+      - name: Install production dependencies for the native Gemini bridge
+        shell: bash
+        run: |
+          cd research
+          pnpm install --ignore-workspace --prod --ignore-scripts --frozen-lockfile --config.node-linker=hoisted
+          node -e "require('@google/genai')"
+
       - name: Run unit tests and validate offline data integrity
         shell: bash
         run: |
@@ -81,6 +93,8 @@ jobs:
           cp -rf research/dist/* "$APP_DIR/dist/"
           cp -rf research/desktop/* "$APP_DIR/desktop/"
           cp research/package.json "$APP_DIR/package.json"
+          mkdir -p "$APP_DIR/node_modules"
+          cp -r research/node_modules/* "$APP_DIR/node_modules/"
           WIN_ROOT="$(dirname "$(dirname "$APP_DIR")")"
           if [ "$(basename "$WIN_ROOT")" = "resources" ]; then
             WIN_ROOT="$(dirname "$WIN_ROOT")"

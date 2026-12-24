@@ -89,7 +89,8 @@ html {
    -------------------------------------------------------------------------- */
 
 :root[data-ds3-theme="ivory"],
-html[data-ds3-theme="ivory"] {
+html[data-ds3-theme="ivory"],
+html[data-theme="ivory"] .gm {
   color-scheme: light;
   --bg: #faf7f2;
   --panel: #fffdf9;
@@ -124,7 +125,8 @@ html[data-ds3-theme="ivory"] {
 }
 
 :root[data-ds3-theme="emerald"],
-html[data-ds3-theme="emerald"] {
+html[data-ds3-theme="emerald"],
+html[data-theme="emerald"] .gm {
   color-scheme: light;
   --bg: #f3f4ef;
   --panel: #fffefa;
@@ -159,7 +161,8 @@ html[data-ds3-theme="emerald"] {
 }
 
 :root[data-ds3-theme="sepia"],
-html[data-ds3-theme="sepia"] {
+html[data-ds3-theme="sepia"],
+html[data-theme="sepia"] .gm {
   color-scheme: light;
   --bg: #f4ecd8;
   --panel: #faf3e3;
@@ -194,7 +197,9 @@ html[data-ds3-theme="sepia"] {
 }
 
 :root[data-ds3-theme="midnight"],
-html[data-ds3-theme="midnight"] {
+html[data-ds3-theme="midnight"],
+html[data-theme="night"] .gm,
+html[data-theme="midnight"] .gm {
   color-scheme: dark;
   --bg: #0f1722;
   --panel: #16202e;
@@ -229,7 +234,8 @@ html[data-ds3-theme="midnight"] {
 }
 
 :root[data-ds3-theme="amoled"],
-html[data-ds3-theme="amoled"] {
+html[data-ds3-theme="amoled"],
+html[data-theme="amoled"] .gm {
   color-scheme: dark;
   --bg: #000000;
   --panel: #0e1116;
@@ -264,7 +270,8 @@ html[data-ds3-theme="amoled"] {
 }
 
 :root[data-ds3-theme="contrast"],
-html[data-ds3-theme="contrast"] {
+html[data-ds3-theme="contrast"],
+html[data-theme="contrast"] .gm {
   color-scheme: dark;
   --bg: #000000;
   --panel: #080808;

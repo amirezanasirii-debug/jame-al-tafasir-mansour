@@ -50,4 +50,5 @@ __pycache__/
 !dist/concordance.json
 
 !dist/reflections.css
+!dist/gemini-studio.css
 !dist/reflection-arch.svg

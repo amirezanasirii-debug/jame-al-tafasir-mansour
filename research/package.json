@@ -1,6 +1,6 @@
 {
   "name": "mansour-research-preview",
-  "version": "6.3.1",
+  "version": "6.4.0",
   "private": true,
   "type": "module",
   "main": "desktop/main.cjs",
@@ -10,5 +10,8 @@
     "build": "node scripts/validate.mjs",
     "import:noor": "node scripts/import-noor.mjs",
     "start": "electron ."
+  },
+  "dependencies": {
+    "@google/genai": "3.8.0"
   }
 }

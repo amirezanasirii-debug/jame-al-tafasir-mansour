@@ -84,7 +84,7 @@ export function searchTafsirPassages(question, sources) {
   return hits.slice(0, 8);
 }
 
-export async function renderTafsirQA({ayah, label, content, offlineManifest, data, plain, copyText, toast, notebook, onOpenNote}) {
+export async function renderTafsirQA({assistant,ayah, label, content, offlineManifest, data, plain, copyText, toast, notebook, onOpenNote}) {
   const root = document.createElement('div');
   root.className = 'qa-panel';
 
@@ -219,5 +219,6 @@ export async function renderTafsirQA({ayah, label, content, offlineManifest, dat
   }
 
   form.onsubmit = (e) => { e.preventDefault(); runQuery(); };
+  assistant?.(root,{ayah,label:String(label),content,data,plain,loadAllSources});
   return root;
 }

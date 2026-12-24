@@ -46,6 +46,7 @@ public final class MainActivity extends Activity {
     private static final Pattern CHROME_VERSION = Pattern.compile("Chrome/(\\d+)");
 
     private WebView webView;
+    private GeminiBridge gemini;
     private BookPackStore bookPacks;
     private byte[] pendingExport;
     private ValueCallback<Uri[]> fileCallback;
@@ -112,6 +113,8 @@ public final class MainActivity extends Activity {
         CookieManager.getInstance().setAcceptCookie(false);
         WebView.setWebContentsDebuggingEnabled(false);
         target.addJavascriptInterface(new ExportBridge(), "MansourAndroid");
+        gemini = new GeminiBridge(this, target);
+        target.addJavascriptInterface(gemini, "MansourAndroidAI");
         bookPacks = new BookPackStore(this, detail -> runOnUiThread(() -> { if(webView != null) webView.evaluateJavascript("window.dispatchEvent(new CustomEvent('mansour-pack-progress',{detail:" + detail.toString() + "}))", null); }));
         target.addJavascriptInterface(new BooksBridge(), "MansourBooks");
         target.setWebViewClient(createWebViewClient());
@@ -507,6 +510,7 @@ public final class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (gemini != null) gemini.close();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
                 && backInvokedCallback != null) {
             getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(backInvokedCallback);

@@ -7,6 +7,7 @@ import argparse
 import json
 import shutil
 import zipfile
+import subprocess
 from pathlib import Path
 
 parser = argparse.ArgumentParser(description=__doc__)
@@ -34,9 +35,17 @@ app.mkdir(parents=True, exist_ok=True)
 for folder in ['dist', 'desktop']:
     shutil.copytree(source/folder, app/folder)
 shutil.copy2(source/'package.json', app/'package.json')
+# Install the production dependency graph outside the workspace using the release lock.
+shutil.copy2(source/'pnpm-lock.yaml', app/'pnpm-lock.yaml')
+subprocess.run([shutil.which('pnpm') or 'pnpm', 'install', '--ignore-workspace',
+                '--prod', '--ignore-scripts', '--frozen-lockfile', '--config.node-linker=hoisted'],
+               cwd=app, check=True)
+subprocess.run(['node','-e',"require('@google/genai')"], cwd=app, check=True)
 shutil.copy2(source/'PORTABLE_README_FA.md', output/'README-fa.md')
 with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=6) as z:
     for file in output.rglob('*'):
+        if file.is_relative_to(app/'node_modules') and file != app/'node_modules' and file.relative_to(app/'node_modules').parts[0].startswith('.'):
+            continue
         if file.is_file():
             z.write(file, file.relative_to(output.parent))
 print(json.dumps({'version':json.loads((app/'package.json').read_text(encoding='utf-8'))['version'],
